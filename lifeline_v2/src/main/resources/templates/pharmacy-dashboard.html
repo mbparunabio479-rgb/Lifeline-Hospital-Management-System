@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Pharmacy Terminal</title>
+    <style>
+        body { background-color: white; color: black; border: 5px solid rgb(19, 26, 48); margin: 0; padding: 0; font-family: sans-serif; }
+        .navbar-fixed { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: white; border-bottom: 5px solid rgb(19, 26, 48); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; z-index: 10; }
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+        .btn-disconnect { color: rgb(210, 30, 30); text-decoration: none; font-weight: bold; border: 2px solid rgb(210, 30, 30); padding: 5px 10px; font-size: 14px; }
+        .btn-disconnect:hover { background-color: rgb(210, 30, 30); color: white; }
+
+        .canvas { padding-top: 90px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; display: flex; gap: 20px; box-sizing: border-box; }
+        .panel-main { width: 55%; display: flex; flex-direction: column; gap: 20px; }
+        .panel-side { width: 45%; display: flex; flex-direction: column; gap: 20px; }
+
+        .panel-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 20px; box-sizing: border-box; }
+        .panel-card h3 { margin-top: 0; margin-bottom: 15px; color: rgb(19, 26, 48); border-bottom: 1px solid rgb(19, 26, 48); padding-bottom: 5px; font-size: 18px; }
+
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        .data-table th { border-bottom: 2px solid rgb(19, 26, 48); padding-bottom: 8px; color: rgb(19, 26, 48); }
+        .data-table td { padding: 8px 4px; border-bottom: 1px solid rgb(200, 205, 215); }
+        .stock-low { color: rgb(210,30,30); font-weight: bold; }
+
+        .form-row { display: flex; gap: 12px; margin-bottom: 12px; }
+        .form-group-item { display: flex; flex-direction: column; width: 50%; }
+        .form-group-item label { font-weight: bold; font-size: 12px; margin-bottom: 4px; color: rgb(19, 26, 48); }
+        .form-group-item input, .form-group-item select { padding: 7px; font-size: 13px; border: 2px solid rgb(19, 26, 48); box-sizing: border-box; }
+
+        .btn-action { padding: 8px; background-color: rgb(20, 85, 111); color: white; border: none; font-weight: bold; font-size: 12px; cursor: pointer; width: 100%; }
+        .btn-action:hover { background-color: rgb(19, 26, 48); }
+
+        .prescription-row { background-color: white; border: 2px dashed rgb(19,26,48); padding: 12px; margin-bottom: 10px; font-size: 13px; }
+        .prescription-row .item-line { color: rgb(80,85,100); margin: 3px 0; }
+        .badge-inpatient { background-color: rgb(16,124,16); color: white; padding: 2px 7px; font-size: 10px; font-weight: bold; margin-left: 6px; }
+        .badge-outpatient { background-color: rgb(210,120,0); color: white; padding: 2px 7px; font-size: 10px; font-weight: bold; margin-left: 6px; }
+        .gate-message { color: rgb(180,20,20); font-size: 12px; font-style: italic; margin: 8px 0 0; }
+        .editable-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px dotted rgb(220,225,232); }
+        .item-edit-form { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+        .item-edit-form label { font-size: 11px; color: rgb(80,85,100); }
+        .item-edit-form input { padding: 3px; font-size: 12px; border: 2px solid rgb(19,26,48); }
+        .btn-mini { padding: 4px 9px; background-color: rgb(20, 85, 111); color: white; border: none; font-weight: bold; font-size: 11px; cursor: pointer; }
+        .btn-mini:hover { background-color: rgb(19, 26, 48); }
+        .btn-mini-danger { background-color: transparent; color: rgb(210,30,30); border: 2px solid rgb(210,30,30); }
+        .btn-mini-danger:hover { background-color: rgb(210,30,30); color: white; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // PHARMACY TERMINAL </div>
+        <nav>
+            <a th:href="@{/logout}" class="btn-disconnect">Logout</a>
+        </nav>
+    </header>
+
+    <main class="canvas">
+
+        <div class="panel-main">
+            <div class="panel-card">
+                <h3>MEDICINE INVENTORY</h3>
+                <table class="data-table">
+                    <thead><tr><th>Medicine</th><th>Stock</th><th>Price</th><th>Restock</th></tr></thead>
+                    <tbody>
+                        <tr th:each="m : ${medicines}">
+                            <td th:text="${m.medicineName}">Paracetamol 500mg</td>
+                            <td th:text="${m.stockUnits}" th:class="${m.stockUnits < 20} ? 'stock-low' : ''">500</td>
+                            <td th:text="'₹' + ${m.unitPrice}">₹2.50</td>
+                            <td>
+                                <form th:action="@{/pharmacy/medicine/{id}/restock(id=${m.id})}" method="POST" style="display:flex; gap:5px; margin:0;">
+                                    <input type="number" name="addUnits" min="1" style="width:60px; padding:4px;" required>
+                                    <button type="submit" class="btn-action" style="width:auto; padding:4px 8px;">+</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(medicines)}">
+                            <td colspan="4" style="text-align:center; color:gray; padding:15px;">No medicines registered yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-card">
+                <h3>ADD NEW MEDICINE</h3>
+                <form th:action="@{/pharmacy/medicine/add}" th:object="${blankMedicine}" method="POST">
+                    <div class="form-row">
+                        <div class="form-group-item">
+                            <label>MEDICINE NAME</label>
+                            <input type="text" th:field="*{medicineName}" required>
+                        </div>
+                        <div class="form-group-item">
+                            <label>STARTING STOCK</label>
+                            <input type="number" th:field="*{stockUnits}" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group-item" style="width:100%;">
+                            <label>UNIT PRICE (₹)</label>
+                            <input type="number" step="0.01" th:field="*{unitPrice}" min="0" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-action">ADD TO INVENTORY</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel-side">
+            <div class="panel-card">
+                <h3>PENDING PRESCRIPTIONS</h3>
+
+                <div th:if="${#lists.isEmpty(pendingPrescriptions)}" style="text-align:center; color:gray; padding:15px;">
+                    No prescriptions awaiting dispensing.
+                </div>
+
+                <div class="prescription-row" th:each="row : ${pendingPrescriptions}">
+                    <b th:text="${row.patientName}">Priya Nair</b>
+                    <span th:if="${row.isInpatient}" class="badge-inpatient">INPATIENT</span>
+                    <span th:unless="${row.isInpatient}" class="badge-outpatient">OUTPATIENT</span>
+
+                    <div class="item-line editable-item" th:each="entry : ${row.items}">
+                        <span th:text="${entry.medicineName}">Insulin</span>
+                        — ₹<span th:text="${#numbers.formatDecimal(entry.unitPrice, 1, 2)}">350.00</span> each
+                        — <span th:text="${entry.item.dosageInstructions}">Twice daily after food</span>
+                        — Line total: ₹<span th:text="${#numbers.formatDecimal(entry.lineCost, 1, 2)}">3500.00</span>
+
+                        <form th:action="@{/pharmacy/prescription/item/{id}/update-quantity(id=${entry.item.id})}" method="POST" class="item-edit-form">
+                            <label>Qty:</label>
+                            <input type="number" name="quantity" min="0" th:value="${entry.item.quantity}" style="width:55px;">
+                            <button type="submit" class="btn-mini">Update</button>
+                        </form>
+                        <form th:action="@{/pharmacy/prescription/item/{id}/delete(id=${entry.item.id})}" method="POST" class="item-edit-form"
+                              onsubmit="return confirm('Remove this medicine from the prescription?');">
+                            <button type="submit" class="btn-mini btn-mini-danger">Remove</button>
+                        </form>
+                    </div>
+
+                    <form th:if="${row.canDispense}" th:action="@{/pharmacy/prescription/{id}/dispense(id=${row.prescription.id})}" method="POST" style="margin-top:8px;">
+                        <button type="submit" class="btn-action">Mark Dispensed</button>
+                    </form>
+                    <p th:unless="${row.canDispense}" class="gate-message" th:text="${row.gateMessage}">
+                        Outpatient bill unpaid — cannot dispense until settled.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>

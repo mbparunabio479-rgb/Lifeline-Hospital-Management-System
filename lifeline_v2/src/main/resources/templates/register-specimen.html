@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline — Register New Specimen</title>
+    <style>
+        body {
+            background-color: white;
+            color: black;
+            border: 2px solid rgb(19, 26, 48);
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 60px;
+            background-color: white;
+            border-bottom: 2px solid rgb(19, 26, 48);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+
+        .btn-disconnect {
+            color: rgb(210, 30, 30);
+            text-decoration: none;
+            font-weight: bold;
+            border: 2px solid rgb(210, 30, 30);
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        .btn-disconnect:hover { background-color: rgb(210, 30, 30); color: white; }
+
+        .page-canvas {
+            padding-top: 80px;
+            padding-left: 20px; padding-right: 20px; padding-bottom: 40px;
+            display: flex;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-main { width: 62%; display: flex; flex-direction: column; gap: 20px; }
+        .panel-side  { width: 38%; display: flex; flex-direction: column; gap: 20px; }
+
+        .panel-card {
+            background-color: rgb(245, 247, 250);
+            border: 3px solid rgb(19, 26, 48);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-card h3 {
+            margin-top: 0; margin-bottom: 15px;
+            color: rgb(19, 26, 48);
+            border-bottom: 1px solid rgb(19, 26, 48);
+            padding-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+
+        .form-group-item { display: flex; flex-direction: column; width: 50%; }
+        .form-group-item label {
+            font-weight: bold; font-size: 13px; margin-bottom: 5px; color: rgb(19, 26, 48);
+        }
+        .form-group-item input, .form-group-item select {
+            padding: 8px; font-size: 14px; border: 2px solid rgb(19, 26, 48); box-sizing: border-box;
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: rgb(80, 85, 100);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 18px;
+        }
+        .btn-back:hover { background-color: rgb(60, 65, 80); }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background-color: rgb(19, 26, 48);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .btn-register:hover { background-color: rgb(20, 85, 111); }
+
+        .btn-match {
+            padding: 4px 8px;
+            background-color: transparent;
+            border: 2px solid rgb(19, 26, 48);
+            color: rgb(19, 26, 48);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-match:hover { background-color: rgb(19, 26, 48); color: white; }
+
+        .success-banner {
+            background-color: rgb(230, 240, 250);
+            border: 2px solid rgb(20, 85, 111);
+            color: rgb(20, 85, 111);
+            padding: 14px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .live-alert-box {
+            background-color: rgb(255, 245, 230);
+            border: 2px solid rgb(210, 120, 0);
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            display: none;
+        }
+        .live-alert-box.visible { display: block; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // REGISTER NEW SPECIMEN </div>
+        <nav>
+            <a th:href="@{/}" class="btn-disconnect">Terminate Session</a>
+        </nav>
+    </header>
+
+    <main class="page-canvas">
+
+        <div class="panel-main">
+
+            <div class="live-alert-box" id="liveAlertBox"></div>
+
+            <div class="success-banner" th:if="${justRegisteredItemId != null}">
+                📋 Specimen #<span th:text="${justRegisteredItemId}">3</span> registered as AVAILABLE.
+                Every connected hospital's surgeons can now see it, and compatible active admissions have been notified.
+            </div>
+
+            <div class="panel-card">
+                <a th:href="@{/surgeon}" class="btn-back">← Back to Surgeon Terminal</a>
+
+                <h3>REGISTER NEW SPECIMEN // ORGAN OR BLOOD UNIT AVAILABLE</h3>
+                <p style="margin-top:-10px; font-size:13px; color:rgb(80,85,100);">
+                    Log a newly available organ or blood unit the moment it's ready for allocation.
+                    It becomes visible to every connected hospital immediately and triggers live match alerts.
+                </p>
+
+                <form th:action="@{/surgeon/register-specimen}" th:object="${blankSpecimen}" method="POST">
+                    <div class="form-row">
+                        <div class="form-group-item">
+                            <label>SPECIMEN TYPE</label>
+                            <select th:field="*{type}" required>
+                                <option value="ORGAN">Organ</option>
+                                <option value="BLOOD">Blood</option>
+                            </select>
+                        </div>
+                        <div class="form-group-item">
+                            <label>SPECIMEN NAME</label>
+                            <input type="text" th:field="*{specimenName}"
+                                   placeholder="e.g. Heart, O-Negative Plasma Pack" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group-item">
+                            <label>BLOOD TYPE</label>
+                            <select th:field="*{bloodType}" required>
+                                <option value="O-">O Negative (O-)</option>
+                                <option value="O+">O Positive (O+)</option>
+                                <option value="A-">A Negative (A-)</option>
+                                <option value="A+">A Positive (A+)</option>
+                                <option value="B-">B Negative (B-)</option>
+                                <option value="B+">B Positive (B+)</option>
+                                <option value="AB-">AB Negative (AB-)</option>
+                                <option value="AB+">AB Positive (AB+)</option>
+                            </select>
+                        </div>
+                        <div class="form-group-item">
+                            <label>HLA MARKERS (organs only — leave blank for blood)</label>
+                            <input type="text" th:field="*{hlaMarkers}" placeholder="e.g. HLA-A24">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group-item" style="width:100%;">
+                            <label>ORIGIN HOSPITAL</label>
+                            <select name="originHospitalId" required>
+                                <option th:each="h : ${hospitals}" th:value="${h.id}"
+                                        th:text="${h.name} + ' (' + ${h.city} + ')'">Apollo Hospitals</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-register">REGISTER SPECIMEN AS AVAILABLE</button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- SIDE: LIVE MATCH ALERTS always visible -->
+        <div class="panel-side">
+
+            <div class="panel-card">
+                <h3>LIVE MATCH ALERTS</h3>
+                <p style="margin-top:-5px; font-size:13px; color:rgb(80,85,100);">
+                    Pushed the instant a compatible specimen is registered — including the one you just submitted:
+                </p>
+                <div style="background-color:rgb(19,26,48); color:white; padding:12px; font-size:13px;">
+                    Alert Channel: <b id="alertWsStatus" style="color:rgb(255,200,0);">CONNECTING...</b>
+                </div>
+                <div id="alertLog" style="margin-top:10px; font-size:13px; color:rgb(80,85,100);">
+                    No alerts received yet this session.
+                </div>
+            </div>
+
+            <div class="panel-card" th:if="${myHospitalNotifications != null}">
+                <h3>PENDING MATCHES FOR YOUR HOSPITAL</h3>
+                <p style="margin-top:-5px; font-size:13px; color:rgb(80,85,100);">
+                    Compatible specimens waiting to be claimed:
+                </p>
+                <div th:if="${#lists.isEmpty(myHospitalNotifications)}"
+                     style="text-align:center; color:gray; padding:15px; font-size:13px;">
+                    No pending matches right now.
+                </div>
+                <div th:each="n : ${myHospitalNotifications}"
+                     style="background-color:white; border:2px dashed rgb(19,26,48); padding:10px; margin-bottom:10px; font-size:13px;">
+                    Specimen #<b th:text="${n.itemId}">3</b> &rarr;
+                    <span th:if="${n.admissionId != null}">Admission #<b th:text="${n.admissionId}">2</b></span>
+                    <span th:if="${n.recipientRequestId != null}">Waitlist Req #<b th:text="${n.recipientRequestId}">5</b></span>
+                    <br>Priority Score: <b th:text="${n.priorityScore}">87.5</b>/100
+                    <form th:action="@{/match-patient/{id}(id=${n.itemId})}" method="POST" style="margin-top:6px;">
+                        <button type="submit" class="btn-match">Claim This Specimen</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let alertSocket = null;
+        function connectAlertSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            alertSocket = new WebSocket(protocol + '//' + window.location.host + '/ws/match-alerts');
+
+            alertSocket.onopen = function () {
+                document.getElementById('alertWsStatus').textContent = 'CONNECTED';
+                document.getElementById('alertWsStatus').style.color = 'rgb(57,255,20)';
+            };
+            alertSocket.onmessage = function (event) {
+                const frame = JSON.parse(event.data);
+                const banner = document.getElementById('liveAlertBox');
+                banner.classList.add('visible');
+                banner.innerHTML = '🔔 <b>Match found:</b> Specimen #' + frame.itemId + ' (' + frame.specimenName +
+                    ') compatible with <b>' + frame.patientName + '</b> — priority ' +
+                    frame.priorityScore.toFixed(1) + '/100. Go back to claim it.';
+
+                const logEl = document.getElementById('alertLog');
+                if (logEl.textContent.includes('No alerts')) logEl.innerHTML = '';
+                const entry = document.createElement('div');
+                entry.style.cssText = 'margin-bottom:8px; border-bottom:1px solid rgb(220,225,232); padding-bottom:6px;';
+                entry.textContent = new Date(frame.timestamp).toLocaleTimeString() + ' — ' +
+                    frame.specimenName + ' ↔ ' + frame.patientName + ' (' + frame.priorityScore.toFixed(1) + '/100)';
+                logEl.prepend(entry);
+            };
+            alertSocket.onclose = function () {
+                document.getElementById('alertWsStatus').textContent = 'DISCONNECTED';
+                document.getElementById('alertWsStatus').style.color = 'rgb(210,30,30)';
+            };
+        }
+        connectAlertSocket();
+    </script>
+
+</body>
+</html>

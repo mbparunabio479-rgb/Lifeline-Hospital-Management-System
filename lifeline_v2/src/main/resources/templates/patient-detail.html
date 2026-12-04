@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Patient Profile</title>
+    <style>
+        body {
+            background-color: white; color: black; border: 5px solid rgb(19, 26, 48);
+            margin: 0; padding: 0; font-family: sans-serif;
+        }
+        .navbar-fixed {
+            position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+            background-color: white; border-bottom: 5px solid rgb(19, 26, 48);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; box-sizing: border-box; z-index: 10;
+        }
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+        .btn-back { color: rgb(20, 85, 111); text-decoration: none; font-weight: bold; border: 2px solid rgb(20, 85, 111); padding: 5px 10px; font-size: 14px; }
+        .btn-back:hover { background-color: rgb(20, 85, 111); color: white; }
+
+        .patient-canvas { padding-top: 90px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; box-sizing: border-box; max-width: 1000px; margin: 0 auto; }
+
+        .patient-header-card { background-color: rgb(19, 26, 48); color: white; padding: 20px; margin-bottom: 20px; }
+        .patient-header-card h2 { margin: 0 0 8px 0; font-size: 26px; }
+
+        .unpaid-banner {
+            background-color: rgb(255, 235, 220); border: 2px solid rgb(210, 120, 0);
+            color: rgb(150, 80, 0); padding: 14px 20px; margin-bottom: 20px;
+            font-weight: bold; font-size: 14px;
+        }
+
+        .tab-bar { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 9px 16px; background-color: rgb(230, 233, 238); color: rgb(19,26,48);
+            border: none; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .tab-btn.active { background-color: rgb(19, 26, 48); color: white; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .section-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 20px; margin-bottom: 20px; box-sizing: border-box; }
+        .section-card.is-active { border-color: rgb(210, 30, 30); }
+
+        .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgb(19, 26, 48); padding-bottom: 10px; margin-bottom: 12px; }
+        .card-header h3 { margin: 0; font-size: 17px; color: rgb(19, 26, 48); }
+
+        .badge-active { background-color: rgb(210, 30, 30); color: white; padding: 3px 10px; font-size: 12px; font-weight: bold; }
+        .badge-discharged { background-color: rgb(80, 90, 105); color: white; padding: 3px 10px; font-size: 12px; font-weight: bold; }
+        .badge-pending { background-color: rgb(210, 120, 0); color: white; padding: 3px 10px; font-size: 11px; font-weight: bold; }
+        .badge-done { background-color: rgb(16, 124, 16); color: white; padding: 3px 10px; font-size: 11px; font-weight: bold; }
+        .badge-paid { background-color: rgb(16, 124, 16); color: white; padding: 2px 7px; font-size: 10px; font-weight: bold; }
+        .badge-unpaid { background-color: rgb(210, 30, 30); color: white; padding: 2px 7px; font-size: 10px; font-weight: bold; }
+
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+        .data-table th { text-align: left; border-bottom: 1px solid rgb(180, 185, 195); padding-bottom: 5px; color: rgb(80, 90, 105); }
+        .data-table td { padding: 6px 4px; border-bottom: 1px solid rgb(220, 225, 232); }
+        .total-row { font-weight: bold; background-color: white; }
+
+        .stay-actions-row { display: flex; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid rgb(220, 225, 232); align-items: center; }
+        .btn-discharge { padding: 6px 12px; background-color: rgb(210, 30, 30); color: white; border: none; font-weight: bold; font-size: 12px; cursor: pointer; margin-left: auto; }
+        .btn-discharge:hover { background-color: rgb(160, 20, 20); }
+
+        .empty-note { text-align: center; color: gray; padding: 20px; font-size: 13px; }
+        .sub-list { font-size: 12px; color: rgb(80,85,100); margin: 4px 0 4px 16px; }
+        .report-box { background-color: white; border: 1px dashed rgb(180,185,195); padding: 10px; margin-top: 8px; font-size: 13px; }
+
+        .bed-assign-row { display: flex; gap: 10px; align-items: flex-end; margin-top: 10px; }
+        .bed-assign-row select { padding: 7px; font-size: 13px; border: 2px solid rgb(19, 26, 48); flex: 1; }
+        .btn-assign-bed { padding: 7px 16px; background-color: rgb(20, 85, 111); color: white; border: none; font-weight: bold; font-size: 12px; cursor: pointer; }
+        .btn-assign-bed:hover { background-color: rgb(19, 26, 48); }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // PATIENT PROFILE </div>
+        <nav class="navbar-links">
+            <a th:href="@{/triage}" class="btn-back">&larr; Back to Registry</a>
+        </nav>
+    </header>
+
+    <main class="patient-canvas">
+
+        <div class="patient-header-card">
+            <h2 th:text="${patient.name}">Priya Nair</h2>
+            Phone: <b th:text="${patient.phoneNumber}">+919876543210</b> &nbsp;|&nbsp;
+            Blood Type: <b th:text="${patient.bloodType}">O-</b> &nbsp;|&nbsp;
+            HLA Markers: <b th:text="${patient.hlaMarkers}">HLA-A24</b> &nbsp;|&nbsp;
+            Total Stays Logged: <b th:text="${#lists.size(admissionDetails)}">2</b>
+        </div>
+
+        <div class="unpaid-banner" th:if="${totalUnpaidAcrossStays > 0}">
+            ⚠ This patient has <b th:text="'₹' + ${#numbers.formatDecimal(totalUnpaidAcrossStays, 1, 2)}">₹0.00</b>
+            in unpaid charges across their stays. Settle at the Billing Counter — this view is read-only.
+        </div>
+
+        <div class="tab-bar">
+            <button type="button" class="tab-btn active" onclick="showTab('admissions', this)">Admissions</button>
+            <button type="button" class="tab-btn" onclick="showTab('history', this)">Medical History</button>
+            <button type="button" class="tab-btn" onclick="showTab('treatments', this)">Current Treatments</button>
+            <button type="button" class="tab-btn" onclick="showTab('reports', this)">Reports</button>
+            <button type="button" class="tab-btn" onclick="showTab('prescriptions', this)">Prescriptions</button>
+        </div>
+
+        <!-- ===================== ADMISSIONS ===================== -->
+        <div id="tab-admissions" class="tab-panel active">
+
+            <div th:if="${#lists.isEmpty(admissionDetails)}" class="empty-note">No admission history recorded for this patient.</div>
+
+            <div class="section-card" th:each="detail : ${admissionDetails}"
+                 th:classappend="${detail.admission.dischargeDate == null} ? 'is-active' : ''">
+
+                <div class="card-header">
+                    <h3>Admission #<span th:text="${detail.admission.id}">2</span> — <span th:text="${detail.hospitalName}">Apollo Hospitals</span></h3>
+                    <span th:if="${detail.admission.dischargeDate == null}" class="badge-active">ACTIVE STAY</span>
+                    <span th:unless="${detail.admission.dischargeDate == null}" class="badge-discharged">DISCHARGED</span>
+                </div>
+
+                <b>Admitted:</b> <span th:text="${detail.admission.admissionDate}">2026-06-08T08:00</span><br>
+                <b th:unless="${detail.admission.dischargeDate == null}">Discharged:</b>
+                <span th:unless="${detail.admission.dischargeDate == null}" th:text="${detail.admission.dischargeDate}">2026-05-10T14:00</span>
+                <span th:unless="${detail.admission.dischargeDate == null}"><br></span>
+                <b>Diagnosis Notes:</b> <i th:text="${detail.admission.diagnosisNotes}">Critical heart failure state.</i><br>
+
+                <b>Bed:</b>
+                <span th:if="${detail.bedLabel != null}" th:text="${detail.wardName} + ' — ' + ${detail.bedLabel}">ICU — B-12</span>
+                <span th:if="${detail.bedLabel == null and detail.admission.dischargeDate != null}" style="color: gray;">— (stay closed)</span>
+                <span th:if="${detail.bedLabel == null and detail.admission.dischargeDate == null}" style="color: rgb(210,30,30); font-weight: bold;">Not assigned yet</span>
+
+                <div th:if="${detail.bedLabel == null and detail.admission.dischargeDate == null}" style="margin-top: 10px;">
+                    <form th:if="${!#lists.isEmpty(detail.availableBedOptions)}"
+                          th:action="@{/assign-bed}" method="POST" class="bed-assign-row">
+                        <input type="hidden" name="patientId" th:value="${patient.id}">
+                        <select name="bedId" required>
+                            <option value="" disabled selected>Select an available bed…</option>
+                            <option th:each="opt : ${detail.availableBedOptions}" th:value="${opt.id}" th:text="${opt.label}">Ward — Bed</option>
+                        </select>
+                        <button type="submit" class="btn-assign-bed">Assign Bed</button>
+                    </form>
+                    <div th:if="${#lists.isEmpty(detail.availableBedOptions)}" style="color: rgb(210,30,30); font-size: 13px; margin-top: 8px;">
+                        No available beds at this hospital right now.
+                    </div>
+                </div>
+
+                <table class="data-table">
+                    <thead><tr><th>Charge Description</th><th>Category</th><th>Status</th><th style="text-align: right;">Amount</th></tr></thead>
+                    <tbody>
+                        <tr th:each="exp : ${detail.expenses}">
+                            <td th:text="${exp.chargeDescription}">ICU Ventilator Support</td>
+                            <td th:text="${exp.category}">ROOM</td>
+                            <td><span th:class="${exp.paidStatus == 'PAID'} ? 'badge-paid' : 'badge-unpaid'" th:text="${exp.paidStatus}">UNPAID</span></td>
+                            <td style="text-align: right;" th:text="'₹' + ${#numbers.formatDecimal(exp.amount, 1, 2)}">₹25,000.00</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(detail.expenses)}">
+                            <td colspan="4" style="text-align: center; color: gray;">No charges logged for this stay yet.</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="3">TOTAL</td>
+                            <td style="text-align: right;" th:text="'₹' + ${#numbers.formatDecimal(detail.totalExpenses, 1, 2)}">₹75,000.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 12px; color: rgb(120,130,145); font-style: italic; margin-top: 8px;">
+                    Charges are logged automatically by Pharmacy, Lab, and Doctor consultations — this view is read-only.
+                    Payment is handled at the Billing Counter.
+                </p>
+
+                <div th:if="${detail.admission.dischargeDate == null}" class="stay-actions-row">
+                    <form th:action="@{/discharge-admission/{id}(id=${detail.admission.id})}" method="POST"
+                          onsubmit="return confirm('Discharge this patient? This closes the stay and its billing.');">
+                        <button type="submit" class="btn-discharge">Discharge Patient</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== MEDICAL HISTORY ===================== -->
+        <div id="tab-history" class="tab-panel">
+            <div class="section-card">
+                <h3 style="margin-top:0;">DIAGNOSIS HISTORY ACROSS ALL STAYS</h3>
+                <div th:if="${#lists.isEmpty(admissionDetails)}" class="empty-note">No medical history recorded.</div>
+                <table class="data-table" th:if="${!#lists.isEmpty(admissionDetails)}">
+                    <thead><tr><th>Date</th><th>Hospital</th><th>Diagnosis Notes</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr th:each="detail : ${admissionDetails}">
+                            <td th:text="${detail.admission.admissionDate}">2026-06-08</td>
+                            <td th:text="${detail.hospitalName}">Apollo Hospitals</td>
+                            <td th:text="${detail.admission.diagnosisNotes}">Critical heart failure state.</td>
+                            <td>
+                                <span th:if="${detail.admission.dischargeDate == null}" class="badge-active">ACTIVE</span>
+                                <span th:unless="${detail.admission.dischargeDate == null}" class="badge-discharged">CLOSED</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===================== CURRENT TREATMENTS ===================== -->
+        <div id="tab-treatments" class="tab-panel">
+            <div class="section-card">
+                <h3 style="margin-top:0;">PENDING PRESCRIPTIONS</h3>
+                <div th:each="row : ${prescriptionRows}" th:if="${row.prescription.status == 'PENDING'}" class="report-box">
+                    <b>Prescribed by Dr. (<span th:text="${row.doctorSpecialization}">Cardiology</span>)</b>
+                    on <span th:text="${row.prescription.prescribedAt}">2026-06-08</span>
+                    <span class="badge-pending">PENDING</span>
+                    <div class="sub-list" th:each="ir : ${row.items}">
+                        — <span th:text="${ir.medicineName}">Insulin</span> × <span th:text="${ir.item.quantity}">10</span>
+                        (<span th:text="${ir.item.dosageInstructions}">Twice daily</span>)
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(prescriptionRows)}" class="empty-note">No prescriptions on file.</div>
+
+                <h3>OPEN LAB REQUESTS</h3>
+                <div th:each="row : ${labRows}" th:if="${row.request.status != 'COMPLETED'}" class="report-box">
+                    <b th:text="${row.request.testType}">Blood Test</b>
+                    <span class="badge-pending" th:text="${row.request.status}">REQUESTED</span>
+                    — requested <span th:text="${row.request.requestedAt}">2026-06-08</span>
+                </div>
+                <div th:if="${#lists.isEmpty(labRows)}" class="empty-note">No open lab requests.</div>
+            </div>
+        </div>
+
+        <!-- ===================== REPORTS ===================== -->
+        <div id="tab-reports" class="tab-panel">
+            <div class="section-card">
+                <h3 style="margin-top:0;">COMPLETED LAB REPORTS</h3>
+                <div th:each="row : ${labRows}" th:if="${row.report != null}" class="report-box">
+                    <b th:text="${row.request.testType}">Blood Test</b>
+                    <span class="badge-done">COMPLETED</span>
+                    <p th:text="${row.report.resultSummary}" style="margin: 6px 0 0;">Hemoglobin 13.2 g/dL, normal range.</p>
+                    <span style="font-size:11px; color:gray;">Uploaded <span th:text="${row.report.uploadedAt}">2026-06-09</span></span>
+                </div>
+                <div th:if="${#lists.isEmpty(labRows)}" class="empty-note">No reports on file yet.</div>
+            </div>
+        </div>
+
+        <!-- ===================== PRESCRIPTIONS (full history) ===================== -->
+        <div id="tab-prescriptions" class="tab-panel">
+            <div class="section-card">
+                <h3 style="margin-top:0;">FULL PRESCRIPTION HISTORY</h3>
+                <div th:each="row : ${prescriptionRows}" class="report-box">
+                    <b>Dr. (<span th:text="${row.doctorSpecialization}">Cardiology</span>)</b>
+                    — <span th:text="${row.prescription.prescribedAt}">2026-06-08</span>
+                    <span th:class="${row.prescription.status == 'DISPENSED'} ? 'badge-done' : 'badge-pending'" th:text="${row.prescription.status}">PENDING</span>
+                    <div class="sub-list" th:each="ir : ${row.items}">
+                        — <span th:text="${ir.medicineName}">Insulin</span> × <span th:text="${ir.item.quantity}">10</span>
+                        (<span th:text="${ir.item.dosageInstructions}">Twice daily</span>)
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(prescriptionRows)}" class="empty-note">No prescriptions on file.</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function showTab(tabName, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btn.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

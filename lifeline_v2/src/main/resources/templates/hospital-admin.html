@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Hospital Network Management</title>
+    <style>
+        body {
+            background-color: white;
+            color: black;
+            border: 5px solid rgb(19, 26, 48);
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: white;
+            border-bottom: 5px solid rgb(19, 26, 48);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .navbar-logo {
+            font-weight: bold;
+            color: rgb(19, 26, 48);
+            font-size: 20px;
+        }
+
+        .btn-back {
+            color: rgb(20, 85, 111);
+            text-decoration: none;
+            font-weight: bold;
+            border: 2px solid rgb(20, 85, 111);
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+
+        .btn-back:hover {
+            background-color: rgb(20, 85, 111);
+            color: white;
+        }
+
+        .admin-canvas {
+            padding-top: 90px;
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-bottom: 40px;
+            box-sizing: border-box;
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .panel-card {
+            background-color: rgb(245, 247, 250);
+            border: 3px solid rgb(19, 26, 48);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: rgb(19, 26, 48);
+            border-bottom: 2px solid rgb(19, 26, 48);
+            padding-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group-item {
+            display: flex;
+            flex-direction: column;
+            width: 50%;
+        }
+
+        .form-group-item label {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: rgb(19, 26, 48);
+        }
+
+        .form-group-item input {
+            padding: 8px;
+            font-size: 14px;
+            border: 2px solid rgb(19, 26, 48);
+            box-sizing: border-box;
+        }
+
+        .btn-action {
+            padding: 10px 18px;
+            background-color: rgb(19, 26, 48);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            background-color: rgb(20, 85, 111);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            border-bottom: 2px solid rgb(19, 26, 48);
+            padding-bottom: 8px;
+            color: rgb(19, 26, 48);
+        }
+
+        .data-table td {
+            padding: 10px 0;
+            border-bottom: 1px solid rgb(200, 205, 215);
+        }
+
+        .helper-text {
+            font-size: 13px;
+            color: rgb(80, 90, 105);
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // HOSPITAL NETWORK MANAGEMENT </div>
+        <nav class="navbar-links">
+            <a th:href="@{/register}" class="btn-back">&larr; Back to Operator Registration</a>
+        </nav>
+    </header>
+
+    <main class="admin-canvas">
+
+        <div class="panel-card">
+            <h3>CONNECT A NEW HOSPITAL TO THE NETWORK</h3>
+            <p class="helper-text">
+                Latitude/longitude are required — the allocation engine's distance scoring depends on them
+                to rank recipients at this hospital correctly against specimens registered elsewhere.
+            </p>
+            <form th:action="@{/admin/hospitals/add}" th:object="${blankHospital}" method="POST">
+                <div class="form-row">
+                    <div class="form-group-item">
+                        <label>HOSPITAL NAME</label>
+                        <input type="text" th:field="*{name}" placeholder="e.g. Fortis Healthcare" required>
+                    </div>
+                    <div class="form-group-item">
+                        <label>CITY</label>
+                        <input type="text" th:field="*{city}" placeholder="e.g. Bengaluru" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group-item">
+                        <label>LATITUDE</label>
+                        <input type="number" th:field="*{latitude}" step="0.000001" placeholder="e.g. 12.971599" required>
+                    </div>
+                    <div class="form-group-item">
+                        <label>LONGITUDE</label>
+                        <input type="number" th:field="*{longitude}" step="0.000001" placeholder="e.g. 77.594566" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-action">ADD HOSPITAL TO NETWORK</button>
+            </form>
+        </div>
+
+        <div class="panel-card">
+            <h3>CONNECTED HOSPITALS</h3>
+            <table class="data-table">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>City</th><th>Coordinates</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="h : ${hospitals}">
+                        <td th:text="${h.id}">1</td>
+                        <td th:text="${h.name}">Apollo Hospitals</td>
+                        <td th:text="${h.city}">Chennai</td>
+                        <td th:text="${h.latitude} + ', ' + ${h.longitude}">13.0612, 80.2529</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(hospitals)}">
+                        <td colspan="4" style="text-align: center; color: gray; padding: 15px;">No hospitals connected yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+</body>
+</html>

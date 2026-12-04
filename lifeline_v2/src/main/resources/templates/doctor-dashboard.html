@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Doctor Terminal</title>
+    <style>
+        body { background-color: white; color: black; border: 5px solid rgb(19, 26, 48); margin: 0; padding: 0; font-family: sans-serif; }
+        .navbar-fixed { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: white; border-bottom: 5px solid rgb(19, 26, 48); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; z-index: 10; }
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+        .btn-disconnect { color: rgb(210, 30, 30); text-decoration: none; font-weight: bold; border: 2px solid rgb(210, 30, 30); padding: 5px 10px; font-size: 14px; }
+        .btn-disconnect:hover { background-color: rgb(210, 30, 30); color: white; }
+
+        .canvas { padding-top: 90px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; display: flex; gap: 20px; box-sizing: border-box; }
+        .panel-main { width: 60%; display: flex; flex-direction: column; gap: 20px; }
+        .panel-side { width: 40%; display: flex; flex-direction: column; gap: 20px; }
+
+        .panel-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 20px; box-sizing: border-box; }
+        .panel-card h3 { margin-top: 0; margin-bottom: 15px; color: rgb(19, 26, 48); border-bottom: 1px solid rgb(19, 26, 48); padding-bottom: 5px; font-size: 18px; }
+
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-group-item { display: flex; flex-direction: column; width: 50%; }
+        .form-group-item label { font-weight: bold; font-size: 13px; margin-bottom: 5px; color: rgb(19, 26, 48); }
+        .form-group-item input, .form-group-item select, .form-group-item textarea { padding: 8px; font-size: 14px; border: 2px solid rgb(19, 26, 48); box-sizing: border-box; font-family: inherit; }
+
+        .btn-action { padding: 10px; background-color: rgb(20, 85, 111); color: white; border: none; font-weight: bold; font-size: 13px; cursor: pointer; width: 100%; }
+        .btn-action:hover { background-color: rgb(19, 26, 48); }
+
+        .btn-small { padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer; border: 2px solid rgb(19,26,48); background: transparent; color: rgb(19,26,48); }
+        .btn-small:hover { background-color: rgb(19,26,48); color: white; }
+        .btn-cancel-small { padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer; border: 2px solid rgb(210,30,30); background: transparent; color: rgb(210,30,30); }
+        .btn-cancel-small:hover { background-color: rgb(210,30,30); color: white; }
+
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        .data-table th { border-bottom: 2px solid rgb(19, 26, 48); padding-bottom: 8px; color: rgb(19, 26, 48); }
+        .data-table td { padding: 8px 4px; border-bottom: 1px solid rgb(200, 205, 215); }
+
+        .schedule-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(220,225,232); font-size: 13px; }
+
+        .patient-search-wrap { position: relative; }
+        .patient-search-wrap input[type="text"] { width: 100%; }
+        .awaiting-bed-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgb(220,225,232); font-size: 13px; }
+        .awaiting-bed-row .diag { color: gray; font-size: 12px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // DOCTOR TERMINAL </div>
+        <nav>
+            <a th:href="@{/logout}" class="btn-disconnect">Logout</a>
+        </nav>
+    </header>
+
+    <main class="canvas" th:if="${noDoctorProfile == null}">
+
+        <div class="panel-main">
+
+            <div class="panel-card" th:if="${activePatient != null}" style="background-color: rgb(19,26,48); display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:white; font-size:14px;">
+                    Currently working with: <b th:text="${activePatient.name + ' (#' + activePatient.id + ')'}">Priya Nair (#1)</b>
+                    — appointment, lab, prescription and bed-assign forms below are pre-filled for them.
+                </span>
+                <a th:href="@{/doctor}" style="color: rgb(255,180,180); font-weight:bold; text-decoration:none; font-size:13px; white-space:nowrap; margin-left:15px;">Change Patient ✕</a>
+            </div>
+
+            <div class="panel-card">
+                <h3>MY PROFILE</h3>
+                <p style="margin:0; font-size:14px;">
+                    <b th:text="${doctor.specialization}">Cardiology</b> —
+                    <span th:text="${doctor.experienceYears}">10</span> years experience
+                </p>
+            </div>
+
+            <div class="panel-card">
+                <h3>UPCOMING APPOINTMENTS</h3>
+                <table class="data-table" th:if="${!#lists.isEmpty(upcomingAppointments)}">
+                    <thead>
+                        <tr><th>Date</th><th>Time</th><th>Patient</th><th>Notes</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="a : ${upcomingAppointments}">
+                            <td th:text="${a.appointmentDate}">2026-06-25</td>
+                            <td th:text="${a.appointmentTime}">10:30</td>
+                            <td th:text="${patientNameMap.get(a.patientId) ?: ('Patient #' + a.patientId)}">Patient #1</td>
+                            <td th:text="${a.notes}">—</td>
+                            <td>
+                                <form th:action="@{/doctor/appointment/{id}/complete(id=${a.id})}" method="POST" style="display:inline; margin:0;">
+                                    <button type="submit" class="btn-small">Complete</button>
+                                </form>
+                                <form th:action="@{/doctor/appointment/{id}/cancel(id=${a.id})}" method="POST" style="display:inline; margin:0;">
+                                    <button type="submit" class="btn-cancel-small">Cancel</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div th:if="${#lists.isEmpty(upcomingAppointments)}" style="text-align:center; color:gray; padding:15px;">
+                    No upcoming appointments.
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3>BOOK NEW APPOINTMENT</h3>
+                <form th:action="@{/doctor/appointment/book}" method="POST" onsubmit="return validatePatientSelected(this)">
+                    <div class="form-row">
+                        <div class="form-group-item patient-search-wrap">
+                            <label>PATIENT (type a name)</label>
+                            <input type="text" list="patientNameOptions" class="patient-name-input" placeholder="Start typing patient name…" autocomplete="off" oninput="syncPatientId(this)" th:value="${activePatient != null ? (activePatient.name + ' (' + activePatient.phoneNumber + ')') : ''}" required>
+                            <input type="hidden" name="patientId" class="patient-id-companion" th:value="${activePatient != null ? activePatient.id : null}">
+                        </div>
+                        <div class="form-group-item">
+                            <label>DATE</label>
+                            <input type="date" name="appointmentDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group-item">
+                            <label>TIME</label>
+                            <input type="time" name="appointmentTime" required>
+                        </div>
+                        <div class="form-group-item">
+                            <label>NOTES</label>
+                            <input type="text" name="notes" placeholder="Reason for visit">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-action">BOOK APPOINTMENT</button>
+                </form>
+            </div>
+
+        </div>
+
+        <div class="panel-side">
+
+            <div class="panel-card">
+                <h3>WEEKLY SCHEDULE</h3>
+                <div th:if="${#lists.isEmpty(schedule)}" style="text-align:center; color:gray; padding:15px;">
+                    No schedule configured.
+                </div>
+                <div class="schedule-row" th:each="s : ${schedule}">
+                    <span th:text="${s.dayOfWeek}">MONDAY</span>
+                    <span th:text="${s.startTime} + ' – ' + ${s.endTime}">09:00 – 17:00</span>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3>REQUEST LAB TEST</h3>
+                <form th:action="@{/doctor/lab-request}" method="POST" onsubmit="return validatePatientSelected(this)">
+                    <div class="form-row">
+                        <div class="form-group-item patient-search-wrap" style="width:100%;">
+                            <label>PATIENT (type a name)</label>
+                            <input type="text" list="patientNameOptions" class="patient-name-input" placeholder="Start typing patient name…" autocomplete="off" oninput="syncPatientId(this)" th:value="${activePatient != null ? (activePatient.name + ' (' + activePatient.phoneNumber + ')') : ''}" required>
+                            <input type="hidden" name="patientId" class="patient-id-companion" th:value="${activePatient != null ? activePatient.id : null}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group-item" style="width:100%;">
+                            <label>TEST TYPE (type or pick)</label>
+                            <input type="text" name="testType" list="testTypeOptions" placeholder="Start typing a test name…" autocomplete="off" required>
+                            <datalist id="testTypeOptions">
+                                <option value="Blood Test"></option>
+                                <option value="Urine Test"></option>
+                                <option value="MRI"></option>
+                                <option value="CT Scan"></option>
+                            </datalist>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-action">SEND TO LAB</button>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <h3>WRITE PRESCRIPTION</h3>
+                <form th:action="@{/doctor/prescribe}" method="POST" onsubmit="return validatePatientSelected(this)">
+                    <div class="form-row">
+                        <div class="form-group-item patient-search-wrap" style="width:100%;">
+                            <label>PATIENT (type a name)</label>
+                            <input type="text" list="patientNameOptions" class="patient-name-input" placeholder="Start typing patient name…" autocomplete="off" oninput="syncPatientId(this)" th:value="${activePatient != null ? (activePatient.name + ' (' + activePatient.phoneNumber + ')') : ''}" required>
+                            <input type="hidden" name="patientId" class="patient-id-companion" th:value="${activePatient != null ? activePatient.id : null}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group-item patient-search-wrap">
+                            <label>MEDICINE (type a name)</label>
+                            <input type="text" list="medicineNameOptions" class="medicine-name-input" placeholder="Start typing medicine name…" autocomplete="off" oninput="syncMedicineId(this)" required>
+                            <input type="hidden" name="medicineId" class="medicine-id-companion">
+                        </div>
+                        <div class="form-group-item">
+                            <label>QUANTITY</label>
+                            <input type="number" name="quantity" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group-item" style="width:100%;">
+                            <label>DOSAGE INSTRUCTIONS</label>
+                            <input type="text" name="dosageInstructions" placeholder="e.g. Twice daily after food">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-action">SEND TO PHARMACY</button>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <h3>PATIENTS AWAITING A BED</h3>
+                <div th:if="${#lists.isEmpty(patientsAwaitingBed)}" style="text-align:center; color:gray; padding:15px;">
+                    Everyone currently admitted here already has a bed.
+                </div>
+                <div class="awaiting-bed-row" th:each="row : ${patientsAwaitingBed}">
+                    <span th:text="${row.patientName}">Patient Name</span>
+                    <span class="diag" th:text="${row.diagnosisNotes}">Diagnosis notes</span>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3>ADMIT / ASSIGN BED</h3>
+                <p style="font-size:12px; color:gray; margin-top:-8px;">For a patient already registered (e.g. consult turned into an admission) who still needs a bed.</p>
+                <form th:action="@{/doctor/assign-bed}" method="POST" onsubmit="return validatePatientSelected(this)">
+                    <div class="form-row">
+                        <div class="form-group-item patient-search-wrap" style="width:100%;">
+                            <label>PATIENT (type a name)</label>
+                            <input type="text" list="patientNameOptions" class="patient-name-input" placeholder="Start typing patient name…" autocomplete="off" oninput="syncPatientId(this)" th:value="${activePatient != null ? (activePatient.name + ' (' + activePatient.phoneNumber + ')') : ''}" required>
+                            <input type="hidden" name="patientId" class="patient-id-companion" th:value="${activePatient != null ? activePatient.id : null}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group-item" style="width:100%;">
+                            <label>AVAILABLE BED</label>
+                            <select name="bedId" required>
+                                <option value="" disabled selected>Select a bed…</option>
+                                <option th:each="b : ${availableBeds}" th:value="${b.id}" th:text="${b.label}">Bed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-action">ASSIGN BED</button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Shared "type to search" patient data, used by every patient field above -->
+    <select id="patientMasterList" hidden>
+        <option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.name} + ' (' + ${p.phoneNumber} + ')'">Patient</option>
+    </select>
+    <datalist id="patientNameOptions">
+        <option th:each="p : ${patients}" th:value="${p.name} + ' (' + ${p.phoneNumber} + ')'"></option>
+    </datalist>
+
+    <!-- Same pattern for medicines — lets the prescribe form scale past a
+         huge formulary without scrolling a giant dropdown. -->
+    <select id="medicineMasterList" hidden>
+        <option th:each="m : ${medicines}" th:value="${m.id}" th:text="${m.medicineName} + ' (' + ${m.stockUnits} + ' in stock)'">Medicine</option>
+    </select>
+    <datalist id="medicineNameOptions">
+        <option th:each="m : ${medicines}" th:value="${m.medicineName} + ' (' + ${m.stockUnits} + ' in stock)'"></option>
+    </datalist>
+
+    <script>
+        const patientNameToId = {};
+        document.querySelectorAll('#patientMasterList option').forEach(opt => {
+            patientNameToId[opt.textContent] = opt.value;
+        });
+
+        const medicineNameToId = {};
+        document.querySelectorAll('#medicineMasterList option').forEach(opt => {
+            medicineNameToId[opt.textContent] = opt.value;
+        });
+
+        function syncPatientId(inputEl) {
+            const hidden = inputEl.parentElement.querySelector('.patient-id-companion');
+            const id = patientNameToId[inputEl.value.trim()];
+            hidden.value = id || '';
+        }
+
+        function syncMedicineId(inputEl) {
+            const hidden = inputEl.parentElement.querySelector('.medicine-id-companion');
+            const id = medicineNameToId[inputEl.value.trim()];
+            hidden.value = id || '';
+        }
+
+        function validatePatientSelected(formEl) {
+            const patientHidden = formEl.querySelector('.patient-id-companion');
+            if (patientHidden && !patientHidden.value) {
+                alert('Please pick a patient from the suggestions list (start typing their name).');
+                return false;
+            }
+            const medicineHidden = formEl.querySelector('.medicine-id-companion');
+            if (medicineHidden && !medicineHidden.value) {
+                alert('Please pick a medicine from the suggestions list (start typing its name).');
+                return false;
+            }
+            return true;
+        }
+    </script>
+
+    <main class="canvas" th:if="${noDoctorProfile != null}">
+        <div class="panel-card" style="width:100%;">
+            <h3>NO DOCTOR PROFILE LINKED</h3>
+            <p>This account isn't linked to a doctors record. Ask an admin to provision a Doctor account through "Provision Operator" — that flow creates the linked profile automatically.</p>
+        </div>
+    </main>
+
+</body>
+</html>

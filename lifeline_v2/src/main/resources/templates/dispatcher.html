@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Dispatcher</title>
+    <style>
+        body {
+            background-color: white;
+            color: black;
+            border: 5px solid rgb(19, 26, 48);
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: white;
+            border-bottom: 5px solid rgb(19, 26, 48);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .navbar-logo {
+            font-weight: bold;
+            color: rgb(19, 26, 48);
+            font-size: 20px;
+        }
+
+        .btn-disconnect {
+            color: rgb(210, 30, 30);
+            text-decoration: none;
+            font-weight: bold;
+            border: 2px solid rgb(210, 30, 30);
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+
+        .btn-disconnect:hover {
+            background-color: rgb(210, 30, 30);
+            color: white;
+        }
+
+        .dispatcher-canvas {
+            padding-top: 90px;
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-bottom: 40px;
+            display: flex;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-main {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .panel-side {
+            width: 40%;
+        }
+
+        .panel-card {
+            background-color: rgb(245, 247, 250);
+            border: 2px solid rgb(19, 26, 48);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: rgb(19, 26, 48);
+            border-bottom: 2px solid rgb(19, 26, 48);
+            padding-bottom: 3px;
+            font-size: 18px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        .data-table th {
+            border-bottom: 2px solid rgb(19, 26, 48);
+            padding-bottom: 8px;
+            color: rgb(19, 26, 48);
+        }
+
+        .data-table td {
+            padding: 10px 0;
+            border-bottom: 1px solid rgb(200, 205, 215);
+        }
+
+        .log-box {
+            background-color: rgb(20, 25, 40);
+            color: rgb(57, 255, 20);
+            padding: 15px;
+            font-family: monospace;
+            font-size: 13px;
+            border: 2px solid rgb(19, 26, 48);
+            word-break: break-all;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .log-line {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .admission-item {
+            background-color: white;
+            border: 2px dashed rgb(19, 26, 48);
+            padding: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .dispatch-form-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .dispatch-form-row select {
+            flex: 1;
+            padding: 6px;
+            font-size: 13px;
+            border: 2px solid rgb(19, 26, 48);
+        }
+
+        .btn-dispatch {
+            padding: 6px 10px;
+            background-color: rgb(19, 26, 48);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-dispatch:hover {
+            background-color: rgb(20, 85, 111);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // CONTROL DECK </div>
+        <nav class="navbar-links">
+            <a th:href="@{/}" class="btn-disconnect">Terminate Session</a>
+        </nav>
+    </header>
+
+    <main class="dispatcher-canvas">
+
+        <div class="panel-main">
+
+            <div class="panel-card">
+                <h3>LIVE COLD-CHAIN RESOURCE INVENTORY</h3>
+                <p style="margin-top: -8px; font-size: 13px; color: rgb(80,85,100);">
+                    A specimen turns <b style="color: rgb(20,85,111);">RESERVED</b> the moment a surgeon's
+                    "Claim This Specimen" action wins the allocation engine's ranking — that's your signal
+                    it's ready to move. Pick a courier and dispatch it; it then becomes
+                    <b style="color: rgb(210,120,0);">IN_TRANSIT</b> until the courier marks it delivered.
+                </p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Resource Type</th>
+                            <th>Group</th>
+                            <th>Status Badge</th>
+                            <th>Dispatch</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="asset : ${criticalAssets}">
+                            <td><b th:text="${asset.id}">01</b></td>
+                            <td th:text="${asset.specimenName}">Heart Specimen</td>
+<td th:text="${asset.bloodType != null ? asset.bloodType : 'N/A'}">O-</td>
+                            <td th:text="${asset.status}"
+                                th:style="${asset.status == 'IN_TRANSIT'} ? 'color: rgb(210, 120, 0); font-weight: bold;' : (${asset.status == 'RESERVED'} ? 'color: rgb(20, 85, 111); font-weight: bold;' : 'color: rgb(16, 124, 16); font-weight: bold;')">
+                                AVAILABLE
+                            </td>
+                            <td>
+                                <form th:if="${asset.status == 'RESERVED' and !#lists.isEmpty(idleCouriers)}" th:action="@{/dispatch-mission}" method="POST" class="dispatch-form-row">
+                                    <input type="hidden" name="itemId" th:value="${asset.id}">
+                                    <select name="courierId" required>
+                                        <option value="" disabled selected>Select a courier...</option>
+                                        <option th:each="c : ${idleCouriers}" th:value="${c.id}" th:text="'Courier #' + ${c.id} + ' (' + ${c.transportType} + ')'">Courier #1</option>
+                                    </select>
+                                    <button type="submit" class="btn-dispatch">Dispatch</button>
+                                </form>
+                                <span th:if="${asset.status == 'RESERVED' and #lists.isEmpty(idleCouriers)}" style="color: rgb(210, 30, 30); font-size: 12px; font-weight: bold;">
+                                    No idle couriers available
+                                </span>
+                                <span th:unless="${asset.status == 'RESERVED'}" style="color: gray; font-size: 12px;">—</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(criticalAssets)}">
+                            <td colspan="5" style="text-align: center; color: gray; padding: 15px;">
+                                No cold-chain assets mapped in the database pipeline.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-card">
+                <h3>CRYPTOGRAPHIC AUDIT LEDGER FEED</h3>
+                <p style="margin-top: -5px; font-size: 14px; color: rgb(80,85,100);">Real-time immutable log records, written by the MySQL trigger on every status change:</p>
+
+                <div class="log-box">
+                    <div class="log-line" th:each="entry : ${auditTrail}">
+                        [<span th:text="${entry.timestamp}">2026-06-08 12:10:26</span> UTC] - ASSET IDENTIFIER #<span th:text="${entry.itemId}">1</span>
+                        SHIFTED STATE <span th:text="${entry.previousStatus != null ? entry.previousStatus : 'NEW'}">AVAILABLE</span> &rarr; <span th:text="${entry.newStatus}">IN_TRANSIT</span>.<br>
+                        VERIFICATION HASH: <span th:text="${entry.payloadHash}">8f3c71a9b23d4e5f...</span>
+                    </div>
+                    <div th:if="${#lists.isEmpty(auditTrail)}">
+                        No status-change events logged yet. The chain-of-custody trigger fires on the next inventory update.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="panel-side">
+
+            <div class="panel-card">
+                <h3>PENDING MATCH NOTIFICATIONS</h3>
+                <p style="margin-top: -5px; font-size: 14px; color: rgb(80,85,100);">Open alerts fanned out to compatible hospitals, awaiting a surgeon to claim:</p>
+
+                <div th:if="${#lists.isEmpty(pendingNotifications)}" style="text-align: center; color: gray; padding: 20px;">
+                    No pending match notifications.
+                </div>
+
+                <div class="admission-item" th:each="n : ${pendingNotifications}">
+                    <b>Specimen #</b><span th:text="${n.itemId}">3</span> &rarr;
+                    <span th:if="${n.admissionId != null}"><b>Admission #</b><span th:text="${n.admissionId}">2</span></span>
+                    <span th:if="${n.recipientRequestId != null}"><b>Waitlist Request #</b><span th:text="${n.recipientRequestId}">5</span></span>
+                    <br>
+                    <b>Target Hospital ID:</b> <span th:text="${n.hospitalId}">1</span><br>
+                    <b>Priority Score:</b> <span th:text="${n.priorityScore}">87.5</span>/100
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3>COURIER FLEET ROSTER</h3>
+                <p style="margin-top: -5px; font-size: 14px; color: rgb(80,85,100);">
+                    Every registered courier and their live status. Only <b style="color: rgb(16,124,16);">IDLE</b>
+                    couriers appear in the dispatch dropdown above — register new couriers from
+                    <a th:href="@{/register}" style="color: rgb(20,85,111);">Provision New Operator</a>.
+                </p>
+
+                <div th:if="${#lists.isEmpty(allCouriers)}" style="text-align: center; color: gray; padding: 20px;">
+                    No couriers registered yet.
+                </div>
+
+                <table class="data-table" th:if="${!#lists.isEmpty(allCouriers)}" style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Transport</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${allCouriers}">
+                            <td>#<span th:text="${c.id}">1</span></td>
+                            <td th:text="${c.transportType}">AMBULANCE</td>
+                            <td th:text="${c.phoneNumber}">+91...</td>
+                            <td th:text="${c.currentStatus}"
+                                th:style="${c.currentStatus == 'IDLE'} ? 'color: rgb(16,124,16); font-weight: bold;' : (${c.currentStatus == 'ASSIGNED'} ? 'color: rgb(210,120,0); font-weight: bold;' : 'color: gray; font-weight: bold;')">
+                                IDLE
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

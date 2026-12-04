@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline — Diagnostic Error</title>
+    <style>
+        body {
+            font-family: monospace;
+            background-color: rgb(20, 25, 40);
+            color: rgb(57, 255, 20);
+            padding: 30px;
+            margin: 0;
+        }
+        h1 {
+            color: rgb(255, 80, 80);
+            font-size: 22px;
+            border-bottom: 2px solid rgb(255, 80, 80);
+            padding-bottom: 10px;
+        }
+        .field {
+            margin-bottom: 18px;
+        }
+        .label {
+            color: rgb(150, 160, 175);
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .value {
+            font-size: 15px;
+            word-break: break-word;
+        }
+        .hint {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgb(30, 38, 58);
+            border-left: 4px solid rgb(0, 240, 255);
+            color: white;
+            font-size: 13px;
+        }
+        a { color: rgb(0, 240, 255); }
+    </style>
+</head>
+<body>
+    <h1>⚠ An exception reached the top level</h1>
+
+    <div class="field">
+        <div class="label">Exception type</div>
+        <div class="value" th:text="${exceptionType}">com.example.SomeException</div>
+    </div>
+
+    <div class="field">
+        <div class="label">Exception message</div>
+        <div class="value" th:text="${exceptionMessage} ?: '(no message)'">Some message</div>
+    </div>
+
+    <div class="field">
+        <div class="label">Root cause type</div>
+        <div class="value" th:text="${rootCauseType}">com.example.RootCause</div>
+    </div>
+
+    <div class="field">
+        <div class="label">Root cause message</div>
+        <div class="value" th:text="${rootCauseMessage} ?: '(no message)'">Root message</div>
+    </div>
+
+    <div class="hint">
+        This page exists so the real cause shows up instead of a generic Whitelabel error.
+        Copy everything above exactly as shown — that's what's needed to pin down the fix.
+        The full stack trace is also printed in the terminal/console where you ran
+        <code>./mvnw spring-boot:run</code>, further up than this request.
+        <br><br>
+        <a th:href="@{/}">&larr; Back to home</a>
+    </div>
+</body>
+</html>

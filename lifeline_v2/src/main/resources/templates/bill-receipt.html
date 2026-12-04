@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Receipt</title>
+    <style>
+        body { background-color: white; color: black; margin: 0; padding: 0; font-family: sans-serif; }
+        .receipt-canvas { max-width: 650px; margin: 30px auto; padding: 30px; border: 3px solid rgb(19, 26, 48); box-sizing: border-box; }
+        .receipt-header { text-align: center; border-bottom: 3px double rgb(19, 26, 48); padding-bottom: 14px; margin-bottom: 18px; }
+        .receipt-header h1 { margin: 0; font-size: 22px; color: rgb(19, 26, 48); letter-spacing: 0.05em; }
+        .receipt-header .sub { font-size: 12px; color: rgb(100,105,120); margin-top: 4px; }
+
+        .meta-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+        .meta-row b { color: rgb(19,26,48); }
+
+        .section-title { font-weight: bold; font-size: 14px; color: rgb(19, 26, 48); margin: 18px 0 6px; border-bottom: 1px solid rgb(19,26,48); padding-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .receipt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .receipt-table td { padding: 4px 2px; border-bottom: 1px dotted rgb(210,215,222); }
+        .receipt-table td:last-child { text-align: right; }
+        .subtotal-row td { font-weight: bold; border-bottom: 1px solid rgb(19,26,48); padding-top: 6px; }
+        .empty-section { color: gray; font-size: 12px; font-style: italic; padding: 4px 0; }
+
+        .grand-total-row { display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; margin-top: 20px; padding-top: 12px; border-top: 3px double rgb(19, 26, 48); color: rgb(19, 26, 48); }
+        .paid-row, .remaining-row { display: flex; justify-content: space-between; font-size: 13px; margin-top: 4px; }
+        .remaining-row b { color: rgb(210,30,30); }
+        .paid-row b { color: rgb(16,124,16); }
+
+        .status-banner { text-align:center; font-weight: bold; padding: 8px; margin-top: 16px; font-size: 13px; }
+        .status-banner.paid { background-color: rgb(220,245,220); color: rgb(16,124,16); }
+        .status-banner.partial { background-color: rgb(255,240,200); color: rgb(150,90,0); }
+        .status-banner.unpaid { background-color: rgb(255,225,225); color: rgb(180,20,20); }
+
+        .payments-log { font-size: 11px; color: rgb(100,105,120); margin-top: 14px; }
+
+        .print-btn { display:block; margin: 20px auto 0; padding: 8px 16px; background-color: rgb(20,85,111); color:white; border:none; font-weight:bold; cursor:pointer; }
+        @media print { .print-btn { display: none; } body { margin: 0; } .receipt-canvas { border: none; margin: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="receipt-canvas">
+        <div class="receipt-header">
+            <h1>LIFELINE HOSPITAL SYSTEM</h1>
+            <div class="sub">Itemized Billing Receipt</div>
+        </div>
+
+        <div class="meta-row"><span>Bill #</span><b th:text="${bill.id}">12</b></div>
+        <div class="meta-row"><span>Patient</span><b th:text="${patient != null ? (patient.name + ' (#' + patient.id + ')') : 'Unknown'}">Priya Nair (#1)</b></div>
+        <div class="meta-row"><span>Generated</span><b th:text="${bill.generatedAt}">2026-06-08T10:00</b></div>
+
+        <div class="section-title">Admission (Room &amp; Consultation)</div>
+        <table class="receipt-table">
+            <tbody>
+                <tr th:each="i : ${admissionItems}">
+                    <td th:text="${i.description}">Room charge — Admission #2</td>
+                    <td th:text="'₹' + ${#numbers.formatDecimal(i.amount, 1, 2)}">₹10,000.00</td>
+                </tr>
+                <tr class="subtotal-row"><td>Subtotal</td><td th:text="'₹' + ${#numbers.formatDecimal(admissionSubtotal, 1, 2)}">₹10,000.00</td></tr>
+            </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(admissionItems)}" class="empty-section">No admission/consultation charges on this bill.</div>
+
+        <div class="section-title">Pharmacy</div>
+        <table class="receipt-table">
+            <tbody>
+                <tr th:each="i : ${pharmacyItems}">
+                    <td th:text="${i.description}">Pharmacy: Insulin x10</td>
+                    <td th:text="'₹' + ${#numbers.formatDecimal(i.amount, 1, 2)}">₹3,500.00</td>
+                </tr>
+                <tr class="subtotal-row"><td>Subtotal</td><td th:text="'₹' + ${#numbers.formatDecimal(pharmacySubtotal, 1, 2)}">₹3,500.00</td></tr>
+            </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(pharmacyItems)}" class="empty-section">No pharmacy charges on this bill.</div>
+
+        <div class="section-title">Laboratory</div>
+        <table class="receipt-table">
+            <tbody>
+                <tr th:each="i : ${labItems}">
+                    <td th:text="${i.description}">Lab: Blood Test</td>
+                    <td th:text="'₹' + ${#numbers.formatDecimal(i.amount, 1, 2)}">₹500.00</td>
+                </tr>
+                <tr class="subtotal-row"><td>Subtotal</td><td th:text="'₹' + ${#numbers.formatDecimal(labSubtotal, 1, 2)}">₹500.00</td></tr>
+            </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(labItems)}" class="empty-section">No lab charges on this bill.</div>
+
+        <div th:if="${!#lists.isEmpty(otherItems)}">
+            <div class="section-title">Other</div>
+            <table class="receipt-table">
+                <tbody>
+                    <tr th:each="i : ${otherItems}">
+                        <td th:text="${i.description}">Other charge</td>
+                        <td th:text="'₹' + ${#numbers.formatDecimal(i.amount, 1, 2)}">₹0.00</td>
+                    </tr>
+                    <tr class="subtotal-row"><td>Subtotal</td><td th:text="'₹' + ${#numbers.formatDecimal(otherSubtotal, 1, 2)}">₹0.00</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grand-total-row"><span>TOTAL BILL</span><span th:text="'₹' + ${#numbers.formatDecimal(bill.totalAmount, 1, 2)}">₹14,000.00</span></div>
+        <div class="paid-row"><span>Amount Paid</span><b th:text="'₹' + ${#numbers.formatDecimal(totalPaid, 1, 2)}">₹0.00</b></div>
+        <div class="remaining-row"><span>Remaining Balance</span><b th:text="'₹' + ${#numbers.formatDecimal(remaining, 1, 2)}">₹14,000.00</b></div>
+
+        <div class="status-banner"
+             th:classappend="${bill.status == 'PAID'} ? 'paid' : (${bill.status == 'PARTIALLY_PAID'} ? 'partial' : 'unpaid')"
+             th:text="${bill.status}">UNPAID</div>
+
+        <div class="payments-log" th:if="${!#lists.isEmpty(payments)}">
+            <div th:each="p : ${payments}" th:text="${p.paidAt} + ' — ₹' + ${#numbers.formatDecimal(p.amountPaid, 1, 2)} + ' via ' + ${p.paymentMethod}">2026-06-08 — ₹500.00 via CASH</div>
+        </div>
+
+        <button class="print-btn" onclick="window.print()">Print Receipt</button>
+    </div>
+
+</body>
+</html>

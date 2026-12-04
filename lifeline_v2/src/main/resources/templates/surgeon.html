@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Surgeon Terminal</title>
+    <style>
+        body {
+            background-color: white;
+            color: black;
+            border: 2px solid rgb(19, 26, 48);
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: white;
+            border-bottom: 2px solid rgb(19, 26, 48);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .navbar-logo {
+            font-weight: bold;
+            color: rgb(19, 26, 48);
+            font-size: 20px;
+        }
+
+        .btn-disconnect {
+            color: rgb(210, 30, 30);
+            text-decoration: none;
+            font-weight: bold;
+            border: 2px solid rgb(210, 30, 30);
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+
+        .btn-disconnect:hover {
+            background-color: rgb(210, 30, 30);
+            color: white;
+        }
+
+        .surgeon-canvas {
+            padding-top: 90px;
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-bottom: 40px;
+            display: flex;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-main {
+            width: 62%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .panel-side {
+            width: 38%;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .panel-card {
+            background-color: rgb(245, 247, 250);
+            border: 3px solid rgb(19, 26, 48);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: rgb(19, 26, 48);
+            border-bottom: 1px solid rgb(19, 26, 48);
+            padding-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group-item {
+            display: flex;
+            flex-direction: column;
+            width: 50%;
+        }
+
+        .form-group-item label {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: rgb(19, 26, 48);
+        }
+
+        .form-group-item input, .form-group-item select {
+            padding: 8px;
+            font-size: 14px;
+            border: 2px solid rgb(19, 26, 48);
+            box-sizing: border-box;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            border-bottom: 2px solid rgb(19, 26, 48);
+            padding-bottom: 8px;
+            color: rgb(19, 26, 48);
+        }
+
+        .data-table td {
+            padding: 10px 0;
+            border-bottom: 1px solid rgb(200, 205, 215);
+        }
+
+        .btn-match {
+            padding: 4px 8px;
+            background-color: transparent;
+            border: 2px solid rgb(19, 26, 48);
+            color: rgb(19, 26, 48);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-match:hover {
+            background-color: rgb(19, 26, 48);
+            color: white;
+        }
+
+        .btn-preview {
+            padding: 4px 8px;
+            background-color: transparent;
+            border: 2px solid rgb(20, 85, 111);
+            color: rgb(20, 85, 111);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .btn-preview:hover {
+            background-color: rgb(20, 85, 111);
+            color: white;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background-color: rgb(19, 26, 48);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-register:hover {
+            background-color: rgb(20, 85, 111);
+        }
+
+        .btn-cancel-request {
+            padding: 4px 10px;
+            background-color: transparent;
+            border: 2px solid rgb(210, 30, 30);
+            color: rgb(210, 30, 30);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-cancel-request:hover {
+            background-color: rgb(210, 30, 30);
+            color: white;
+        }
+
+        .allocation-result-banner {
+            background-color: rgb(230, 244, 234);
+            border: 2px solid rgb(19, 119, 51);
+            color: rgb(19, 119, 51);
+            padding: 15px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .registered-banner {
+            background-color: rgb(230, 240, 250);
+            border: 2px solid rgb(20, 85, 111);
+            color: rgb(20, 85, 111);
+            padding: 15px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .rank-row-1 {
+            background-color: rgb(230, 244, 234) !important;
+        }
+
+        .score-bar-track {
+            width: 100%;
+            height: 8px;
+            background-color: rgb(220, 225, 232);
+            margin-top: 4px;
+        }
+
+        .score-bar-fill {
+            height: 8px;
+            background-color: rgb(19, 26, 48);
+        }
+
+        .live-alert-box {
+            background-color: rgb(255, 245, 230);
+            border: 2px solid rgb(210, 120, 0);
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .live-alert-box.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // SURGEON CLINICAL TERMINAL </div>
+        <nav class="navbar-links">
+            <a th:href="@{/}" class="btn-disconnect">Terminate Session</a>
+        </nav>
+    </header>
+
+    <main class="surgeon-canvas">
+
+        <div class="panel-main">
+
+            <!-- LIVE PUSHED MATCH ALERT (populated by JS over the broadcast WebSocket) -->
+            <div class="live-alert-box" id="liveAlertBox"></div>
+
+            <!-- ALLOCATION RESULT CONFIRMATION BANNER -->
+            <div class="allocation-result-banner" th:if="${lastAllocationResult != null}">
+                ✅ ALLOCATION COMMITTED — Specimen reserved for
+                <span th:text="${lastAllocationResult.patientName}">Priya Nair</span>
+                (<span th:if="${lastAllocationResult.fromWaitlist}">from waitlist request #<span th:text="${lastAllocationResult.recipientRequestId}">5</span></span><span th:unless="${lastAllocationResult.fromWaitlist}">Admission #<span th:text="${lastAllocationResult.admissionId}">2</span></span>),
+                priority score <span th:text="${lastAllocationResult.priorityScore}">87.5</span>/100.
+                <div style="font-weight: normal; margin-top: 5px;" th:text="${lastAllocationResult.scoreBreakdown}">
+                    Urgency 47.5/50 + Distance 18.0/30 + Tissue 20.0/20 = 85.5
+                </div>
+            </div>
+
+            <!-- SPECIMEN JUST REGISTERED CONFIRMATION BANNER -->
+            <div class="registered-banner" th:if="${justRegisteredItemId != null}">
+                📋 Specimen #<span th:text="${justRegisteredItemId}">3</span> registered as AVAILABLE.
+                Every connected hospital's surgeons can now see it, and compatible active admissions
+                have been notified.
+            </div>
+
+            <div class="panel-card">
+                <h3>SURGEON REGISTRATION ACTIONS</h3>
+                <p style="margin-top: -10px; font-size: 13px; color: rgb(80,85,100);">
+                    Select what you want to register. Each opens a dedicated page — match alerts remain visible throughout.
+                </p>
+                <div class="form-row" style="gap: 10px; align-items: center;">
+                    <a th:href="@{/surgeon/register-recipient}" class="btn-register"
+                       style="width: 50%; background-color: rgb(20, 85, 111); text-align: center; text-decoration: none; display: inline-block; padding: 12px; color: white; font-weight: bold; font-size: 14px; box-sizing: border-box;">
+                        REGISTER RECIPIENT NEED
+                    </a>
+                    <a th:href="@{/surgeon/register-specimen}" class="btn-register"
+                       style="width: 50%; background-color: rgb(19, 26, 48); text-align: center; text-decoration: none; display: inline-block; padding: 12px; color: white; font-weight: bold; font-size: 14px; box-sizing: border-box;">
+                        REGISTER NEW SPECIMEN
+                    </a>
+                </div>
+
+            </div>
+
+
+            <div class="panel-card">
+                <h3>AVAILABLE SPECIMENS // DYNAMIC ALLOCATION ENGINE</h3>
+                <p style="margin-top: -10px; font-size: 14px; color: rgb(80,85,100);">
+                    Preview ranks every currently-admitted compatible recipient by urgency + distance + tissue match before you commit.
+                </p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Item ID</th>
+                            <th>Specimen</th>
+                            <th>Blood</th>
+                            <th>HLA</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${availableSpecimens}">
+                            <td><b th:text="${item.id}">01</b></td>
+                            <td th:text="${item.specimenName}">Heart</td>
+                            <td th:text="${item.bloodType}">O-</td>
+                            <td th:text="${item.hlaMarkers != null ? item.hlaMarkers : 'N/A'}">HLA-A24</td>
+                            <td>
+                                <a th:href="@{/surgeon/preview-ranking/{id}(id=${item.id})}" class="btn-preview">Preview Ranking</a>
+                                <form th:action="@{/match-patient/{id}(id=${item.id})}" method="POST" style="display: inline; margin: 0;">
+                                    <button type="submit" class="btn-match">Trigger Match</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(availableSpecimens)}">
+                            <td colspan="5" style="text-align: center; color: gray; padding: 15px;">
+                                No unallocated specimens currently in the network pool.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- RANKED CANDIDATE PREVIEW -->
+            <div class="panel-card" th:if="${rankedCandidates != null}">
+                <h3>RANKED RECIPIENT QUEUE — ITEM #<span th:text="${previewedItemId}">1</span></h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Patient</th>
+                            <th>Source</th>
+                            <th>Urgency</th>
+                            <th>Distance</th>
+                            <th>Tissue</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cand, iter : ${rankedCandidates}" th:class="${iter.index == 0} ? 'rank-row-1' : ''">
+                            <td><b th:text="'#' + ${iter.count}">#1</b></td>
+                            <td th:text="${cand.patientName}">Priya Nair</td>
+                            <td>
+                                <span th:if="${cand.fromWaitlist}" style="color: rgb(20,85,111); font-weight: bold;">WAITLIST</span>
+                                <span th:unless="${cand.fromWaitlist}">Admission #<span th:text="${cand.admissionId}">2</span></span>
+                            </td>
+                            <td th:text="${cand.urgencyScore} + '/100'">95/100</td>
+                            <td th:text="${#numbers.formatDecimal(cand.distanceKm, 1, 1)} + ' km'">120.4 km</td>
+                            <td>
+                                <span th:if="${cand.tissueMatch}" style="color: rgb(19,119,51); font-weight: bold;">MATCH</span>
+                                <span th:unless="${cand.tissueMatch}" style="color: rgb(150,150,150);">—</span>
+                            </td>
+                            <td>
+                                <b th:text="${cand.priorityScore} + '/100'">87.5/100</b>
+                                <div class="score-bar-track">
+                                    <div class="score-bar-fill" th:style="'width:' + ${cand.priorityScore} + '%;'"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(rankedCandidates)}">
+                            <td colspan="7" style="text-align: center; color: gray; padding: 15px;">
+                                No blood-type-compatible active admissions or waitlist requests found for this specimen.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-card">
+                <h3>RESERVED / ALLOCATED SPECIMENS</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Item ID</th>
+                            <th>Specimen</th>
+                            <th>Allocated To</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${reservedSpecimens}">
+                            <td><b th:text="${item.id}">01</b></td>
+                            <td th:text="${item.specimenName}">Heart</td>
+                            <td>
+                                <span th:if="${item.allocatedAdmissionId != null}" th:text="'Admission #' + ${item.allocatedAdmissionId}">Admission #2</span>
+                                <span th:if="${item.allocatedRecipientRequestId != null}" th:text="'Waitlist Request #' + ${item.allocatedRecipientRequestId}">Waitlist Request #5</span>
+                                <span th:if="${item.allocatedAdmissionId == null and item.allocatedRecipientRequestId == null}">Unassigned</span>
+                            </td>
+                            <td style="color: rgb(210, 120, 0); font-weight: bold;" th:text="${item.statusBadge}">RESERVED</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(reservedSpecimens)}">
+                            <td colspan="4" style="text-align: center; color: gray; padding: 15px;">
+                                No specimens currently reserved.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="panel-side">
+
+            <div class="panel-card">
+                <h3>LIVE MATCH ALERTS</h3>
+                <p style="margin-top: -5px; font-size: 13px; color: rgb(80,85,100);">
+                    Pushed the instant a compatible specimen is registered anywhere in the network —
+                    no refresh needed:
+                </p>
+                <div style="background-color: rgb(19, 26, 48); color: white; padding: 12px; font-size: 13px;">
+                    Alert Channel: <b id="alertWsStatus" style="color: rgb(255, 200, 0);">CONNECTING...</b>
+                </div>
+                <div id="alertLog" style="margin-top: 10px; font-size: 13px; color: rgb(80,85,100);">
+                    No alerts received yet this session.
+                </div>
+            </div>
+
+            <div class="panel-card" th:if="${myHospitalNotifications != null}">
+                <h3>PENDING MATCHES FOR YOUR HOSPITAL</h3>
+                <p style="margin-top: -5px; font-size: 13px; color: rgb(80,85,100);">
+                    Open notifications where one of your hospital's active admissions is a compatible recipient:
+                </p>
+                <div th:if="${#lists.isEmpty(myHospitalNotifications)}" style="text-align: center; color: gray; padding: 15px; font-size: 13px;">
+                    No pending matches for your hospital right now.
+                </div>
+                <div th:each="n : ${myHospitalNotifications}" style="background-color: white; border: 2px dashed rgb(19,26,48); padding: 10px; margin-bottom: 10px; font-size: 13px;">
+                    Specimen #<b th:text="${n.itemId}">3</b> &rarr;
+                    <span th:if="${n.admissionId != null}">Admission #<b th:text="${n.admissionId}">2</b></span>
+                    <span th:if="${n.recipientRequestId != null}">Waitlist Request #<b th:text="${n.recipientRequestId}">5</b></span>
+                    <br>
+                    Priority Score: <b th:text="${n.priorityScore}">87.5</b>/100
+                    <form th:action="@{/match-patient/{id}(id=${n.itemId})}" method="POST" style="margin-top: 6px;">
+                        <button type="submit" class="btn-match">Claim This Specimen</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3>LIVE COLD-CHAIN TRANSIT TRACKER</h3>
+                <p style="margin-top: -5px; font-size: 14px; color: rgb(80,85,100);">
+                    Real-time WebSocket telemetry for an in-flight mission. The mission ID is validated
+                    against the database — an invalid or non-existent ID will show an error, not fake data.
+                </p>
+                <div class="form-row" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="number" id="missionIdInput" placeholder="Mission ID" style="flex: 1; padding: 8px; border: 2px solid rgb(19,26,48); box-sizing: border-box;">
+                    <button onclick="connectTransitSocket()" class="btn-match" style="white-space: nowrap;">Connect</button>
+                </div>
+
+                <div style="background-color: rgb(19, 26, 48); color: white; padding: 15px; font-size: 14px;">
+                    <div style="font-weight: bold; margin-bottom: 8px;">TELEMETRY FEED</div>
+                    Connection: <b id="wsStatus" style="color: rgb(255, 200, 0);">DISCONNECTED</b><br>
+                    Internal Temp: <b id="wsTemp">--</b> °C<br>
+                    ETA Progress: <b id="wsEta">--</b> %<br>
+                    Cold-Chain Status: <b id="wsColdChain" style="color: rgb(57, 255, 20);">--</b>
+                </div>
+                <div id="wsErrorMsg" style="color: rgb(210, 30, 30); font-size: 13px; margin-top: 8px; font-weight: bold;"></div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script th:inline="javascript">
+        let socket = null;
+
+        function connectTransitSocket() {
+            const missionId = document.getElementById('missionIdInput').value;
+            document.getElementById('wsErrorMsg').textContent = '';
+            if (!missionId) {
+                document.getElementById('wsErrorMsg').textContent = 'Enter a mission ID first.';
+                return;
+            }
+            if (socket) { socket.close(); }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            socket = new WebSocket(protocol + '//' + window.location.host + '/ws/transit-tracking?missionId=' + missionId);
+
+            socket.onopen = function() {
+                document.getElementById('wsStatus').textContent = 'LIVE';
+                document.getElementById('wsStatus').style.color = 'rgb(57, 255, 20)';
+            };
+
+            socket.onmessage = function(event) {
+                const frame = JSON.parse(event.data);
+                if (frame.error) {
+                    document.getElementById('wsErrorMsg').textContent = frame.message;
+                    document.getElementById('wsStatus').textContent = 'REJECTED';
+                    document.getElementById('wsStatus').style.color = 'rgb(210, 30, 30)';
+                    return;
+                }
+                document.getElementById('wsTemp').textContent = frame.temperatureCelsius;
+                document.getElementById('wsEta').textContent = frame.etaPercent;
+                const statusEl = document.getElementById('wsColdChain');
+                statusEl.textContent = frame.coldChainStatus;
+                statusEl.style.color = frame.coldChainStatus === 'SECURE' ? 'rgb(57, 255, 20)' : 'rgb(255, 80, 80)';
+            };
+
+            socket.onclose = function() {
+                if (document.getElementById('wsStatus').textContent !== 'REJECTED') {
+                    document.getElementById('wsStatus').textContent = 'DISCONNECTED';
+                    document.getElementById('wsStatus').style.color = 'rgb(255, 200, 0)';
+                }
+            };
+        }
+
+        // Live match-alert broadcast listener — connects automatically on
+
+        // page load so a surgeon sees new specimen alerts without taking
+        // any action.
+        let alertSocket = null;
+
+        function connectAlertSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            alertSocket = new WebSocket(protocol + '//' + window.location.host + '/ws/match-alerts');
+
+            alertSocket.onopen = function() {
+                document.getElementById('alertWsStatus').textContent = 'CONNECTED';
+                document.getElementById('alertWsStatus').style.color = 'rgb(57, 255, 20)';
+            };
+
+            alertSocket.onmessage = function(event) {
+                const frame = JSON.parse(event.data);
+
+                const banner = document.getElementById('liveAlertBox');
+                banner.classList.add('visible');
+                banner.innerHTML = '🔔 <b>New match:</b> Specimen #' + frame.itemId + ' (' + frame.specimenName +
+                    ') is compatible with <b>' + frame.patientName + '</b> (Admission #' + frame.admissionId +
+                    '), priority score ' + frame.priorityScore.toFixed(1) + '/100. Refresh to see it in the table below.';
+
+                const logEl = document.getElementById('alertLog');
+                if (logEl.textContent.includes('No alerts')) { logEl.innerHTML = ''; }
+                const entry = document.createElement('div');
+                entry.style.marginBottom = '8px';
+                entry.style.borderBottom = '1px solid rgb(220,225,232)';
+                entry.style.paddingBottom = '6px';
+                entry.textContent = new Date(frame.timestamp).toLocaleTimeString() + ' — ' +
+                    frame.specimenName + ' ↔ ' + frame.patientName + ' (' + frame.priorityScore.toFixed(1) + '/100)';
+                logEl.prepend(entry);
+            };
+
+            alertSocket.onclose = function() {
+                document.getElementById('alertWsStatus').textContent = 'DISCONNECTED';
+                document.getElementById('alertWsStatus').style.color = 'rgb(210, 30, 30)';
+            };
+        }
+
+        connectAlertSocket();
+    </script>
+
+
+
+</body>
+</html>

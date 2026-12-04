@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Courier Terminal</title>
+    <style>
+        body {
+            background-color: white;
+            color: black;
+            border: 5px solid rgb(19, 26, 48);
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+
+        .navbar-fixed {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 60px;
+            background-color: white;
+            border-bottom: 5px solid rgb(19, 26, 48);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+
+        .courier-canvas {
+            padding-top: 90px;
+            padding-bottom: 40px;
+            max-width: 660px;
+            margin: 0 auto;
+            padding-left: 20px;
+            padding-right: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .panel-card {
+            background-color: rgb(245, 247, 250);
+            border: 4px solid rgb(19, 26, 48);
+            padding: 25px;
+            box-sizing: border-box;
+        }
+
+        .panel-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: rgb(19, 26, 48);
+            border-bottom: 2px solid rgb(19, 26, 48);
+            padding-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .mission-row {
+            background-color: white;
+            border: 2px dashed rgb(19, 26, 48);
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-track {
+            padding: 6px 12px;
+            background-color: rgb(20, 85, 111);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-track:hover { background-color: rgb(15, 65, 90); }
+
+        .btn-complete {
+            padding: 6px 12px;
+            background-color: rgb(16, 124, 16);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .btn-complete:hover { background-color: rgb(10, 95, 10); }
+
+        /* ── Telemetry panel ── */
+        #telemetryPanel { display: none; }
+        #telemetryPanel.active { display: block; }
+
+        .telemetry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .telemetry-mission-label {
+            font-size: 15px;
+            font-weight: bold;
+            color: rgb(19, 26, 48);
+        }
+
+        .conn-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            background-color: rgb(60, 60, 70);
+            color: rgb(200, 200, 210);
+        }
+        .conn-pill.connected  { background-color: rgb(16, 124, 16);  color: white; }
+        .conn-pill.breach     { background-color: rgb(210, 30, 30);   color: white; }
+        .conn-pill.complete   { background-color: rgb(20, 85, 111);   color: white; }
+
+        /* Temperature gauge */
+        .temp-gauge-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 18px;
+            margin-bottom: 16px;
+        }
+
+        .temp-big {
+            font-size: 52px;
+            font-weight: bold;
+            font-family: monospace;
+            color: rgb(19, 26, 48);
+            line-height: 1;
+            min-width: 140px;
+        }
+        .temp-big.breach { color: rgb(210, 30, 30); }
+
+        .safe-band-label {
+            font-size: 12px;
+            color: rgb(100, 110, 120);
+            line-height: 1.6;
+        }
+
+        /* ETA progress bar */
+        .eta-section label {
+            font-size: 12px;
+            font-weight: bold;
+            color: rgb(80, 85, 100);
+            letter-spacing: 0.05em;
+        }
+
+        .eta-bar-track {
+            width: 100%;
+            height: 18px;
+            background-color: rgb(210, 215, 225);
+            margin: 6px 0 4px;
+        }
+
+        .eta-bar-fill {
+            height: 18px;
+            background-color: rgb(19, 26, 48);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .eta-bar-fill.breach { background-color: rgb(210, 30, 30); }
+
+        .eta-pct-label {
+            font-size: 13px;
+            font-weight: bold;
+            color: rgb(19, 26, 48);
+            text-align: right;
+        }
+
+        /* Cold-chain status log */
+        .telemetry-log {
+            background-color: rgb(20, 25, 40);
+            color: rgb(57, 255, 20);
+            font-family: monospace;
+            font-size: 12px;
+            padding: 12px;
+            max-height: 130px;
+            overflow-y: auto;
+            margin-top: 14px;
+            border: 2px solid rgb(19, 26, 48);
+        }
+
+        .telemetry-log .log-entry { margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo"> LIFELINE // FLEET COURIER CONTROL </div>
+        <nav>
+            <a th:href="@{/}" style="color:#d9534f; text-decoration:none; border:2px solid #d9534f; padding:5px 10px; font-weight:bold; background:white;">End Route</a>
+        </nav>
+    </header>
+
+    <main class="courier-canvas">
+
+        <!-- ── My Courier Identity ── -->
+        <div class="panel-card" th:if="${myCourier != null}" style="background-color: rgb(19,26,48); color: white; padding: 16px 25px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    Logged in as <b>Courier #<span th:text="${myCourier.id}">1</span></b>
+                    — <span th:text="${myCourier.transportType}">AMBULANCE</span>
+                </div>
+                <div>
+                    Status:
+                    <b th:text="${myCourier.currentStatus}"
+                       th:style="${myCourier.currentStatus == 'IDLE'} ? 'color: rgb(57,255,20);' : 'color: rgb(255,180,0);'">
+                        IDLE
+                    </b>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Mission Queue ── -->
+        <div class="panel-card">
+            <h3>ASSIGNED TRANSIT MISSIONS</h3>
+            <p style="margin-top:-5px; font-size:14px; color:rgb(80,85,100);">
+                Cold-chain runs currently in your queue. Click <b>Track</b> to open live telemetry below.
+            </p>
+
+            <div th:if="${#lists.isEmpty(activeMissions)} and ${#lists.isEmpty(preparingMissions)}"
+                 style="text-align:center; color:gray; padding:20px;">
+                No missions currently assigned to your terminal.
+            </div>
+
+            <div class="mission-row" th:each="m : ${preparingMissions}">
+                <div>
+                    <b>Mission #<span th:text="${m.id}">1</span></b>
+                    &nbsp;—&nbsp; Item #<span th:text="${m.itemId}">1</span><br>
+                    <span style="color:rgb(150,150,150); font-size:12px; font-weight:bold;">PREPARING</span>
+                </div>
+                <div>
+                    <button class="btn-track" th:onclick="'trackMission(' + ${m.id} + ', this)'">Track</button>
+                </div>
+            </div>
+
+            <div class="mission-row" th:each="m : ${activeMissions}">
+                <div>
+                    <b>Mission #<span th:text="${m.id}">1</span></b>
+                    &nbsp;—&nbsp; Item #<span th:text="${m.itemId}">1</span><br>
+                    <span style="color:rgb(210,120,0); font-size:12px; font-weight:bold;">EN_ROUTE</span>
+                </div>
+                <div>
+                    <button class="btn-track" th:onclick="'trackMission(' + ${m.id} + ', this)'">Track</button>
+                    <form th:action="@{/complete-mission/{id}(id=${m.id})}" method="POST"
+                          style="display:inline; margin:0;">
+                        <button type="submit" class="btn-complete">Mark Delivered</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Live Cold-Chain Telemetry (shown when Track is clicked) ── -->
+        <div class="panel-card" id="telemetryPanel">
+            <div class="telemetry-header">
+                <span class="telemetry-mission-label" id="telMissionLabel">MISSION #—</span>
+                <span class="conn-pill" id="telConnPill">NOT CONNECTED</span>
+            </div>
+
+            <!-- Temperature -->
+            <div class="temp-gauge-wrap">
+                <div class="temp-big" id="telTemp">--.-°C</div>
+                <div class="safe-band-label">
+                    Cold-chain safe band: <b>1.5°C – 6.0°C</b><br>
+                    Reading turns red if a breach is detected.
+                </div>
+            </div>
+
+            <!-- ETA progress -->
+            <div class="eta-section">
+                <label>TRANSIT PROGRESS</label>
+                <div class="eta-bar-track">
+                    <div class="eta-bar-fill" id="telEtaBar"></div>
+                </div>
+                <div class="eta-pct-label" id="telEtaPct">0% complete</div>
+            </div>
+
+            <!-- Live event log -->
+            <div class="telemetry-log" id="telLog">
+                <div class="log-entry">Waiting for first telemetry frame...</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let activeSocket = null;
+        let activeBtn    = null;
+
+        function trackMission(missionId, btn) {
+            // Close any previous connection
+            if (activeSocket) {
+                activeSocket.close();
+                activeSocket = null;
+            }
+            if (activeBtn) {
+                activeBtn.textContent = 'Track';
+                activeBtn.style.backgroundColor = 'rgb(20, 85, 111)';
+            }
+
+            // Show the telemetry panel
+            const panel = document.getElementById('telemetryPanel');
+            panel.classList.add('active');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // Mark button as active
+            activeBtn = btn;
+            btn.textContent = 'Tracking…';
+            btn.style.backgroundColor = 'rgb(80,85,100)';
+
+            // Reset UI
+            document.getElementById('telMissionLabel').textContent = 'MISSION #' + missionId;
+            setConnPill('CONNECTING…', '');
+            setTemp('--.-', false);
+            setEta(0, false);
+            clearLog();
+            addLog('Connecting to mission #' + missionId + '...');
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            activeSocket = new WebSocket(protocol + '//' + window.location.host + '/ws/transit-tracking?missionId=' + missionId);
+
+            activeSocket.onopen = function () {
+                setConnPill('COLD-CHAIN SECURE', 'connected');
+                addLog('WebSocket connected. Receiving telemetry...');
+            };
+
+            activeSocket.onmessage = function (event) {
+                const frame = JSON.parse(event.data);
+                if (frame.error) {
+                    setConnPill('ERROR', 'breach');
+                    addLog('⚠ ' + frame.message);
+                    return;
+                }
+
+                const breach = frame.coldChainStatus !== 'SECURE';
+                setTemp(frame.temperatureCelsius.toFixed(1), breach);
+                setEta(frame.etaPercent, breach);
+
+                if (breach) {
+                    setConnPill('COLD-CHAIN BREACH', 'breach');
+                } else {
+                    setConnPill('COLD-CHAIN SECURE', 'connected');
+                }
+
+                addLog(
+                    new Date().toLocaleTimeString() +
+                    ' | Temp: ' + frame.temperatureCelsius.toFixed(1) + '°C' +
+                    ' | ETA: ' + frame.etaPercent + '%' +
+                    (breach ? ' | ⚠ BREACH' : ' | ✓ SECURE')
+                );
+
+                if (frame.etaPercent >= 100) {
+                    setConnPill('DELIVERED', 'complete');
+                    addLog('✅ Transit complete. Cold-chain integrity maintained.');
+                }
+            };
+
+            activeSocket.onclose = function () {
+                if (document.getElementById('telConnPill').textContent !== 'DELIVERED') {
+                    setConnPill('DISCONNECTED', '');
+                }
+                addLog('Connection closed.');
+                if (activeBtn) {
+                    activeBtn.textContent = 'Track';
+                    activeBtn.style.backgroundColor = 'rgb(20, 85, 111)';
+                    activeBtn = null;
+                }
+            };
+
+            activeSocket.onerror = function () {
+                setConnPill('ERROR', 'breach');
+                addLog('WebSocket error — check that the mission is EN_ROUTE.');
+            };
+        }
+
+        function setConnPill(text, cls) {
+            const pill = document.getElementById('telConnPill');
+            pill.textContent = text;
+            pill.className = 'conn-pill ' + cls;
+        }
+
+        function setTemp(val, breach) {
+            const el = document.getElementById('telTemp');
+            el.textContent = val + '°C';
+            el.className = 'temp-big' + (breach ? ' breach' : '');
+        }
+
+        function setEta(pct, breach) {
+            const bar = document.getElementById('telEtaBar');
+            bar.style.width = pct + '%';
+            bar.className = 'eta-bar-fill' + (breach ? ' breach' : '');
+            document.getElementById('telEtaPct').textContent = pct + '% complete';
+        }
+
+        function clearLog() {
+            document.getElementById('telLog').innerHTML = '';
+        }
+
+        function addLog(msg) {
+            const log = document.getElementById('telLog');
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.textContent = msg;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+    </script>
+
+</body>
+</html>

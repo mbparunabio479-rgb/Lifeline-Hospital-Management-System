@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Bed Management</title>
+    <style>
+        body { background-color: white; color: black; border: 5px solid rgb(19, 26, 48); margin: 0; padding: 0; font-family: sans-serif; }
+        .navbar-fixed { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: white; border-bottom: 5px solid rgb(19, 26, 48); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; z-index: 10; }
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+        .btn-back { color: rgb(20, 85, 111); text-decoration: none; font-weight: bold; border: 2px solid rgb(20, 85, 111); padding: 5px 10px; font-size: 14px; }
+        .btn-back:hover { background-color: rgb(20, 85, 111); color: white; }
+
+        .canvas { padding-top: 90px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; box-sizing: border-box; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .stat-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 16px; text-align: center; }
+        .stat-card .stat-value { font-size: 26px; font-weight: bold; color: rgb(19, 26, 48); }
+        .stat-card .stat-label { font-size: 12px; color: rgb(80,85,100); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .panel-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 20px; box-sizing: border-box; }
+        .panel-card h3 { margin-top: 0; margin-bottom: 15px; color: rgb(19, 26, 48); border-bottom: 1px solid rgb(19, 26, 48); padding-bottom: 5px; font-size: 18px; }
+
+        .form-row { display: flex; gap: 12px; align-items: flex-end; }
+        .form-group-item { display: flex; flex-direction: column; }
+        .form-group-item label { font-weight: bold; font-size: 12px; margin-bottom: 4px; color: rgb(19, 26, 48); }
+        .form-group-item input, .form-group-item select { padding: 7px; font-size: 13px; border: 2px solid rgb(19, 26, 48); box-sizing: border-box; }
+        .btn-action { padding: 8px 14px; background-color: rgb(20, 85, 111); color: white; border: none; font-weight: bold; font-size: 12px; cursor: pointer; }
+        .btn-action:hover { background-color: rgb(19, 26, 48); }
+
+        .ward-block { margin-bottom: 22px; }
+        .ward-title { font-weight: bold; font-size: 15px; color: rgb(19,26,48); margin-bottom: 10px; }
+        .ward-title .hosp-tag { font-size: 12px; color: rgb(100,105,120); font-weight: normal; }
+
+        .bed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+        .bed-tile { border: 2px solid rgb(19,26,48); padding: 12px; background-color: white; }
+        .bed-tile .bed-label { font-weight: bold; font-size: 14px; color: rgb(19,26,48); }
+        .bed-tile .bed-status { font-size: 12px; font-weight: bold; margin-top: 4px; }
+        .bed-tile .bed-status.available { color: rgb(16,124,16); }
+        .bed-tile .bed-status.occupied { color: rgb(210,120,0); }
+        .bed-tile .bed-status.maintenance { color: rgb(210,30,30); }
+        .bed-tile .bed-patient { font-size: 12px; color: rgb(80,85,100); margin-top: 6px; }
+        .bed-tile .bed-patient a { color: rgb(20,85,111); }
+        .bed-tile form { margin-top: 8px; }
+        .btn-tiny { padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; border: 2px solid rgb(210,30,30); background: transparent; color: rgb(210,30,30); }
+        .btn-tiny:hover { background-color: rgb(210,30,30); color: white; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo">LIFELINE // BED MANAGEMENT</div>
+        <nav>
+            <a th:href="@{/admin}" class="btn-back">← Back to Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="canvas">
+
+        <div class="stat-grid">
+            <div class="stat-card"><div class="stat-value" th:text="${totalBeds}">10</div><div class="stat-label">Total Beds</div></div>
+            <div class="stat-card"><div class="stat-value" th:text="${availableBedCount}">6</div><div class="stat-label">Available</div></div>
+            <div class="stat-card"><div class="stat-value" th:text="${occupiedBedCount}">3</div><div class="stat-label">Occupied</div></div>
+            <div class="stat-card"><div class="stat-value" th:text="${maintenanceBedCount}">1</div><div class="stat-label">Maintenance</div></div>
+        </div>
+
+        <div class="panel-card">
+            <h3>INCREASE BED AVAILABILITY</h3>
+            <div style="display:flex; gap: 30px; flex-wrap: wrap;">
+                <form th:action="@{/admin/beds/add-bed}" method="POST" class="form-row">
+                    <div class="form-group-item">
+                        <label>WARD</label>
+                        <select name="wardId" required>
+                            <option th:each="row : ${wardRoster}" th:value="${row.ward.id}" th:text="${row.hospitalName} + ' — ' + ${row.ward.wardName}">Ward</option>
+                        </select>
+                    </div>
+                    <div class="form-group-item">
+                        <label>NEW BED LABEL</label>
+                        <input type="text" name="bedLabel" placeholder="e.g. ICU-A-03" required>
+                    </div>
+                    <button type="submit" class="btn-action">ADD BED</button>
+                </form>
+
+                <form th:action="@{/admin/beds/add-ward}" method="POST" class="form-row">
+                    <div class="form-group-item">
+                        <label>HOSPITAL</label>
+                        <select name="hospitalId" required>
+                            <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.name}">Hospital</option>
+                        </select>
+                    </div>
+                    <div class="form-group-item">
+                        <label>NEW WARD NAME</label>
+                        <input type="text" name="wardName" placeholder="e.g. ICU Wing C" required>
+                    </div>
+                    <div class="form-group-item">
+                        <label>TYPE</label>
+                        <select name="wardType" required>
+                            <option value="ICU">ICU</option>
+                            <option value="GENERAL">General</option>
+                            <option value="PRIVATE">Private</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-action">ADD WARD</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <h3>ALL WARDS &amp; BEDS</h3>
+
+            <div class="ward-block" th:each="row : ${wardRoster}">
+                <div class="ward-title">
+                    <span th:text="${row.ward.wardName} + ' (' + ${row.ward.wardType} + ')'">ICU Wing A</span>
+                    <span class="hosp-tag" th:text="'— ' + ${row.hospitalName}">— Apollo Hospitals</span>
+                </div>
+                <div class="bed-grid">
+                    <div class="bed-tile" th:each="bedRow : ${row.beds}">
+                        <div class="bed-label" th:text="${bedRow.bed.bedLabel}">ICU-A-01</div>
+                        <div class="bed-status"
+                             th:text="${bedRow.bed.status}"
+                             th:classappend="${bedRow.bed.status == 'AVAILABLE'} ? 'available' : (${bedRow.bed.status == 'OCCUPIED'} ? 'occupied' : 'maintenance')">
+                            AVAILABLE
+                        </div>
+                        <div class="bed-patient" th:if="${bedRow.patientName != null}">
+                            Patient: <a th:href="@{/triage/patient/{id}(id=${bedRow.patientId})}" th:text="${bedRow.patientName}">Priya Nair</a>
+                        </div>
+                        <form th:if="${bedRow.bed.status == 'AVAILABLE'}" th:action="@{/admin/beds/{id}/delete(id=${bedRow.bed.id})}" method="POST"
+                              onsubmit="return confirm('Remove this bed?');">
+                            <button type="submit" class="btn-tiny">Remove Bed</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>

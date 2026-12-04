@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Doctor Schedules</title>
+    <style>
+        body { background-color: white; color: black; border: 5px solid rgb(19, 26, 48); margin: 0; padding: 0; font-family: sans-serif; }
+        .navbar-fixed { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: white; border-bottom: 5px solid rgb(19, 26, 48); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; z-index: 10; }
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+        .btn-back { color: rgb(20, 85, 111); text-decoration: none; font-weight: bold; border: 2px solid rgb(20, 85, 111); padding: 5px 10px; font-size: 14px; }
+        .btn-back:hover { background-color: rgb(20, 85, 111); color: white; }
+
+        .canvas { padding-top: 90px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; box-sizing: border-box; max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+        .panel-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 20px; box-sizing: border-box; }
+        .panel-card h3 { margin-top: 0; margin-bottom: 4px; color: rgb(19, 26, 48); font-size: 18px; }
+        .panel-card .sub { font-size: 12px; color: rgb(80,85,100); margin-bottom: 14px; }
+
+        .day-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgb(220,225,232); }
+        .day-row .day-label { width: 100px; font-weight: bold; font-size: 13px; color: rgb(19,26,48); }
+        .day-row input[type="time"] { padding: 6px; font-size: 13px; border: 2px solid rgb(19, 26, 48); }
+        .day-row .off-tag { color: gray; font-size: 12px; font-style: italic; margin-right: auto; }
+        .btn-save-day { padding: 6px 12px; background-color: rgb(20, 85, 111); color: white; border: none; font-weight: bold; font-size: 11px; cursor: pointer; }
+        .btn-save-day:hover { background-color: rgb(19, 26, 48); }
+        .btn-clear-day { padding: 6px 12px; background-color: transparent; color: rgb(210,30,30); border: 2px solid rgb(210,30,30); font-weight: bold; font-size: 11px; cursor: pointer; }
+        .btn-clear-day:hover { background-color: rgb(210,30,30); color: white; }
+
+        .doctor-meta { font-size: 12px; color: rgb(80,85,100); margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo">LIFELINE // DOCTOR SCHEDULES</div>
+        <nav>
+            <a th:href="@{/admin}" class="btn-back">← Back to Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="canvas">
+
+        <div th:if="${#lists.isEmpty(doctorRows)}" class="panel-card" style="text-align:center; color:gray;">
+            No doctors provisioned yet.
+        </div>
+
+        <div class="panel-card" th:each="row : ${doctorRows}">
+            <h3 th:text="${row.doctorName} + ' — ' + ${row.doctor.specialization}">Dr. Name — Cardiology</h3>
+            <div class="doctor-meta">
+                <span th:text="${row.hospitalName}">Hospital</span> ·
+                <span th:text="${row.doctor.experienceYears} + ' yrs experience'">10 yrs experience</span> ·
+                Consultation fee ₹<span th:text="${#numbers.formatDecimal(row.doctor.consultationFee, 1, 2)}">500.00</span>
+            </div>
+
+            <div class="day-row" th:each="wr : ${row.weekRows}">
+                <span class="day-label" th:text="${wr.day}">MONDAY</span>
+
+                <form th:action="@{/admin/doctors/{id}/schedule/save(id=${row.doctor.id})}" method="POST" style="display:flex; gap:10px; align-items:center; flex:1;">
+                    <input type="hidden" name="dayOfWeek" th:value="${wr.day}">
+                    <input type="time" name="startTime" th:value="${wr.existing != null ? wr.existing.startTime : ''}" required>
+                    <span>–</span>
+                    <input type="time" name="endTime" th:value="${wr.existing != null ? wr.existing.endTime : ''}" required>
+                    <span th:if="${wr.existing == null}" class="off-tag">Currently off</span>
+                    <button type="submit" class="btn-save-day">Save</button>
+                </form>
+
+                <form th:if="${wr.existing != null}" th:action="@{/admin/doctors/schedule/{sid}/delete(sid=${wr.existing.id})}" method="POST"
+                      onsubmit="return confirm('Mark this doctor off-duty on ' + '${wr.day}' + '?');">
+                    <button type="submit" class="btn-clear-day">Clear</button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+</body>
+</html>

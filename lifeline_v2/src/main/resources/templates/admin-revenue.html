@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Monthly Revenue</title>
+    <style>
+        body { background-color: white; color: black; border: 5px solid rgb(19, 26, 48); margin: 0; padding: 0; font-family: sans-serif; }
+        .navbar-fixed { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: white; border-bottom: 5px solid rgb(19, 26, 48); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; z-index: 10; }
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+        .btn-back { color: rgb(20, 85, 111); text-decoration: none; font-weight: bold; border: 2px solid rgb(20, 85, 111); padding: 5px 10px; font-size: 14px; }
+        .btn-back:hover { background-color: rgb(20, 85, 111); color: white; }
+
+        .canvas { padding-top: 90px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; box-sizing: border-box; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+        .panel-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 20px; box-sizing: border-box; }
+        .panel-card h3 { margin-top: 0; margin-bottom: 15px; color: rgb(19, 26, 48); border-bottom: 2px solid rgb(19, 26, 48); padding-bottom: 5px; font-size: 18px; }
+
+        .filter-row { display: flex; gap: 10px; align-items: flex-end; }
+        .form-group-item { display: flex; flex-direction: column; }
+        .form-group-item label { font-weight: bold; font-size: 12px; margin-bottom: 4px; color: rgb(19, 26, 48); }
+        .form-group-item input, .form-group-item select { padding: 8px; font-size: 14px; border: 2px solid rgb(19, 26, 48); box-sizing: border-box; }
+        .btn-action { padding: 9px 16px; background-color: rgb(20, 85, 111); color: white; border: none; font-weight: bold; font-size: 13px; cursor: pointer; }
+        .btn-action:hover { background-color: rgb(19, 26, 48); }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 10px; }
+        .stat-card { background-color: white; border: 2px solid rgb(19, 26, 48); padding: 16px; text-align: center; }
+        .stat-card .stat-value { font-size: 22px; font-weight: bold; color: rgb(19, 26, 48); }
+        .stat-card .stat-label { font-size: 12px; color: rgb(80,85,100); margin-top: 4px; text-transform: uppercase; }
+
+        .category-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+        .category-table th { text-align: left; border-bottom: 2px solid rgb(19,26,48); padding-bottom: 8px; color: rgb(19,26,48); }
+        .category-table td { padding: 8px 4px; border-bottom: 1px solid rgb(200,205,215); }
+        .category-table .total-row { font-weight: bold; background-color: rgb(245,247,250); }
+
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .data-table th { border-bottom: 2px solid rgb(19, 26, 48); padding-bottom: 8px; color: rgb(19, 26, 48); text-align: left; }
+        .data-table td { padding: 8px 4px; border-bottom: 1px solid rgb(200, 205, 215); }
+        .method-tag { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: bold; background-color: rgb(19,26,48); color: white; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo">LIFELINE // MONTHLY REVENUE</div>
+        <nav>
+            <a th:href="@{/admin}" class="btn-back">&larr; Back to Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="canvas">
+
+        <div class="panel-card">
+            <h3>SELECT MONTH &amp; YEAR</h3>
+            <form th:action="@{/admin/revenue}" method="GET" class="filter-row">
+                <div class="form-group-item">
+                    <label>MONTH</label>
+                    <select name="month">
+                        <option th:each="m : ${#numbers.sequence(1,12)}" th:value="${m}" th:selected="${m == selectedMonth}" th:text="${m}">6</option>
+                    </select>
+                </div>
+                <div class="form-group-item">
+                    <label>YEAR</label>
+                    <input type="number" name="year" th:value="${selectedYear}" min="2000" max="2100">
+                </div>
+                <button type="submit" class="btn-action">VIEW MONTH</button>
+            </form>
+        </div>
+
+        <div class="panel-card">
+            <h3>SUMMARY — <span th:text="${selectedMonth} + '/' + ${selectedYear}">6/2026</span></h3>
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-value" th:text="'₹' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">₹0.00</div>
+                    <div class="stat-label">Total Collected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${paymentCount}">0</div>
+                    <div class="stat-label">Payments Recorded</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${totalRevenue > 0} ? '₹' + ${#numbers.formatDecimal(totalRevenue / paymentCount, 1, 2)} : '—'">—</div>
+                    <div class="stat-label">Avg per Payment</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card" th:if="${!#maps.isEmpty(revenueByCategory)}">
+            <h3>REVENUE BY CATEGORY</h3>
+            <table class="category-table">
+                <thead><tr><th>Category</th><th style="text-align:right;">Amount Collected</th><th style="text-align:right;">% of Total</th></tr></thead>
+                <tbody>
+                    <tr th:each="entry : ${revenueByCategory}">
+                        <td th:text="${entry.key}">CONSULTATION</td>
+                        <td style="text-align:right;" th:text="'₹' + ${#numbers.formatDecimal(entry.value, 1, 2)}">₹500.00</td>
+                        <td style="text-align:right;" th:text="${totalRevenue > 0} ? ${#numbers.formatDecimal(entry.value / totalRevenue * 100, 1, 1)} + '%' : '0%'">0%</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td>TOTAL</td>
+                        <td style="text-align:right;" th:text="'₹' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">₹0.00</td>
+                        <td style="text-align:right;">100%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel-card">
+            <h3>PAYMENT LOG</h3>
+            <div th:if="${#lists.isEmpty(paymentRows)}" style="text-align:center; color:gray; padding:20px;">
+                No payments recorded for this month.
+            </div>
+            <table class="data-table" th:if="${!#lists.isEmpty(paymentRows)}">
+                <thead>
+                    <tr><th>Date</th><th>Patient</th><th>Bill #</th><th>Method</th><th style="text-align:right;">Amount</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="row : ${paymentRows}">
+                        <td th:text="${row.payment.paidAt}">2026-06-21</td>
+                        <td th:text="${row.patientName}">Priya Nair</td>
+                        <td th:text="'#' + ${row.payment.billId}">—</td>
+                        <td><span class="method-tag" th:text="${row.payment.paymentMethod}">CARD</span></td>
+                        <td style="text-align:right;" th:text="'₹' + ${#numbers.formatDecimal(row.payment.amountPaid, 1, 2)}">₹15,000.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+</body>
+</html>

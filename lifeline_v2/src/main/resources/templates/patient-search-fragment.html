@@ -1,0 +1,28 @@
+<table class="data-table" style="margin-top: 15px;">
+
+    <thead>
+    <tr>
+        <th>Patient</th>
+        <th>Phone</th>
+        <th>Blood</th>
+        <th>Select</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr class="clickable-row" th:each="p : ${patientSummaries}">
+        <td><b th:text="${p.name}">Priya Nair</b></td>
+        <td th:text="${p.phoneNumber}">+919876543210</td>
+        <td th:text="${p.bloodType}">O-</td>
+        <td>
+            <button type="button" class="btn-match" style="padding:4px 8px;" th:attr="onclick=${'selectRecipientPatient(\'' + p.patientId + '\')'}">Select</button>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(patientSummaries)}">
+        <td colspan="4" style="text-align: center; color: gray; padding: 15px;">
+            No patients matched "<span th:text="${searchQuery}">query</span>".
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+

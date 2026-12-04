@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Operator Provisioning</title>
+    <style>
+        body {
+            background-color: white;
+            color: black;
+            border: 5px solid rgb(19, 26, 48);
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar-fixed {
+            width: 100%;
+            height: 60px;
+            background-color: white;
+            border-bottom: 5px solid rgb(19, 26, 48);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .navbar-logo {
+            font-weight: bold;
+            color: rgb(19, 26, 48);
+            font-size: 20px;
+        }
+
+        .navbar-links a {
+            color: rgb(19, 26, 48);
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 17px;
+        }
+
+        .container-box {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgb(240, 244, 248);
+        }
+
+        .auth-card {
+            background-color: white;
+            border: 3px solid rgb(19, 26, 48);
+            padding: 40px;
+            width: 450px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .auth-card h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 22px;
+            letter-spacing: 1px;
+            color: rgb(19, 26, 48);
+            border-bottom: 3px solid rgb(19, 26, 48);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: rgb(19, 26, 48);
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            font-size: 15px;
+            border: 2px solid rgb(19, 26, 48);
+            box-sizing: border-box;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: rgb(19, 26, 48);
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: rgb(20, 85, 111);
+        }
+
+        .success-alert {
+            background-color: #e6f4ea;
+            color: #137333;
+            border: 2px solid #137333;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .error-alert {
+            background-color: #fce8e6;
+            color: #c5221f;
+            border: 2px solid #c5221f;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo">LIFELINE // MEDICAL SYSTEM</div>
+        <nav class="navbar-links">
+            <a th:href="@{/admin/hospitals}" style="margin-right: 15px;">Manage Hospitals</a>
+            <a th:href="@{/}">Home</a>
+        </nav>
+    </header>
+
+    <main class="container-box">
+        <div class="auth-card">
+            <h2>ADD NEW OPERATOR</h2>
+            
+            <div class="success-alert" th:if="${param.success}">
+                Account created successfully — ready to log in.
+            </div>
+
+            <div class="error-alert" th:if="${error}" th:text="${error}">
+                Username error notification.
+            </div>
+
+            <form th:action="@{/register}" th:object="${newUser}" method="POST">
+                <div class="form-group">
+                    <label>ASSIGNED INSTITUTIONAL ROLE</label>
+                    <select th:field="*{role}" id="roleSelect" onchange="toggleRoleFields()" required>
+                        <option value="DOCTOR">Doctor</option>
+                        <option value="RECEPTIONIST">Receptionist (Admissions Desk)</option>
+                        <option value="LAB_TECHNICIAN">Lab Technician</option>
+                        <option value="PHARMACIST">Pharmacist</option>
+                        <option value="BLOOD_BANK">Blood Bank / Organ Donation Officer</option>
+                        <option value="BILLING">Billing Counter</option>
+                        <option value="DISPATCHER">Logistics Dispatcher (Control Deck)</option>
+                        <option value="COURIER">Fleet Courier (Cold-Chain Transit)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>OPERATOR USERNAME</label>
+                    <input type="text" th:field="*{username}" placeholder="Choose a unique username..." required>
+                </div>
+
+                <div class="form-group">
+                    <label>FULL NAME</label>
+                    <input type="text" th:field="*{fullName}" placeholder="As it should appear on schedules/charts...">
+                </div>
+
+                <div class="form-group">
+                    <label>INSTITUTIONAL EMAIL ADDRESS</label>
+                    <input type="email" th:field="*{email}" placeholder="username@lifeline.med" required>
+                </div>
+
+                <div class="form-group">
+                    <label>PHONE NUMBER</label>
+                    <input type="text" th:field="*{phoneNumber}" placeholder="+91XXXXXXXXXX">
+                </div>
+
+                <div class="form-group">
+                    <label>SECURITY ACCESS CODE</label>
+                    <input type="password" th:field="*{password}" placeholder="Set secure access code..." required>
+                </div>
+
+                <!-- Every role except Dispatcher/Courier is tied to a specific hospital -->
+                <div class="form-group" id="hospitalField">
+                    <label>HOME HOSPITAL</label>
+                    <select name="hospitalId">
+                        <option value="">— Not hospital-bound (Dispatcher/Courier) —</option>
+                        <option th:each="h : ${hospitals}" th:value="${h.id}" th:text="${h.name} + ' (' + ${h.city} + ')'">Apollo Hospitals</option>
+                    </select>
+                </div>
+
+                <!-- Doctor-only fields: this is what actually creates the doctors row Appointments/Schedules read from -->
+                <div class="form-group" id="specializationField" style="display:none;">
+                    <label>SPECIALIZATION</label>
+                    <input type="text" name="specialization" placeholder="e.g. Cardiology, Nephrology">
+                </div>
+
+                <div class="form-group" id="experienceField" style="display:none;">
+                    <label>YEARS OF EXPERIENCE</label>
+                    <input type="number" name="experienceYears" min="0" placeholder="e.g. 8">
+                </div>
+
+                <div class="form-group" id="consultationFeeField" style="display:none;">
+                    <label>CONSULTATION FEE (₹)</label>
+                    <input type="number" step="0.01" name="consultationFee" min="0" placeholder="e.g. 500">
+                </div>
+
+                <!-- Courier-only fields: this is what actually creates the couriers row dispatchers can assign to -->
+                <div class="form-group" id="transportField" style="display:none;">
+                    <label>TRANSPORT TYPE</label>
+                    <select name="transportType">
+                        <option value="AMBULANCE">Ambulance</option>
+                        <option value="BIKE">Bike</option>
+                        <option value="MEDEVAC_CHOPPER">Medevac Chopper</option>
+                        <option value="DRONE">Drone</option>
+                        <option value="COMMERCIAL_FLIGHT">Commercial Flight</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="phoneField" style="display:none;">
+                    <label>COURIER PHONE NUMBER</label>
+                    <input type="text" name="courierPhone" placeholder="+91XXXXXXXXXX">
+                </div>
+
+                <button type="submit" class="btn-submit">INITIALIZE SYSTEM ACCOUNT</button>
+            </form>
+
+        </div>
+    </main>
+
+    <script>
+        function toggleRoleFields() {
+            const role = document.getElementById('roleSelect').value;
+            const hospitalField = document.getElementById('hospitalField');
+            const transportField = document.getElementById('transportField');
+            const phoneField = document.getElementById('phoneField');
+            const specializationField = document.getElementById('specializationField');
+            const experienceField = document.getElementById('experienceField');
+            const consultationFeeField = document.getElementById('consultationFeeField');
+
+            const needsHospital = (role !== 'DISPATCHER' && role !== 'COURIER');
+            const needsCourierFields = (role === 'COURIER');
+            const needsDoctorFields = (role === 'DOCTOR');
+
+            hospitalField.style.display = needsHospital ? 'flex' : 'none';
+            transportField.style.display = needsCourierFields ? 'flex' : 'none';
+            phoneField.style.display = needsCourierFields ? 'flex' : 'none';
+            specializationField.style.display = needsDoctorFields ? 'flex' : 'none';
+            experienceField.style.display = needsDoctorFields ? 'flex' : 'none';
+            consultationFeeField.style.display = needsDoctorFields ? 'flex' : 'none';
+        }
+        document.addEventListener('DOMContentLoaded', toggleRoleFields);
+    </script>
+
+</body>
+</html>

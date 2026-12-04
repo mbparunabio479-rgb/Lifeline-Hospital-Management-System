@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lifeline Admin Dashboard</title>
+    <style>
+        body { background-color: white; color: black; border: 5px solid rgb(19, 26, 48); margin: 0; padding: 0; font-family: sans-serif; }
+        .navbar-fixed { position: fixed; top: 0; left: 0; width: 100%; height: 60px; background-color: white; border-bottom: 5px solid rgb(19, 26, 48); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; z-index: 10; }
+        .navbar-logo { font-weight: bold; color: rgb(19, 26, 48); font-size: 20px; }
+        .navbar-links a { color: rgb(19, 26, 48); text-decoration: none; margin-left: 18px; font-size: 15px; font-weight: bold; }
+        .navbar-links a:hover { color: rgb(20, 85, 111); }
+        .btn-disconnect { color: rgb(210, 30, 30); text-decoration: none; font-weight: bold; border: 2px solid rgb(210, 30, 30); padding: 5px 10px; font-size: 14px; margin-left: 18px; }
+        .btn-disconnect:hover { background-color: rgb(210, 30, 30); color: white; }
+
+        .canvas { padding-top: 90px; padding-left: 20px; padding-right: 20px; padding-bottom: 40px; box-sizing: border-box; max-width: 1100px; margin: 0 auto; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 30px; }
+        .stat-card { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 20px; text-align: center; }
+        .stat-card .stat-value { font-size: 32px; font-weight: bold; color: rgb(19, 26, 48); }
+        .stat-card .stat-label { font-size: 13px; color: rgb(80,85,100); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-card.warn .stat-value { color: rgb(210, 120, 0); }
+        .stat-card.critical .stat-value { color: rgb(210, 30, 30); }
+
+        .module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .module-tile { background-color: rgb(245, 247, 250); border: 3px solid rgb(19, 26, 48); padding: 18px; text-decoration: none; color: rgb(19, 26, 48); display: block; transition: background-color 0.15s; }
+        .module-tile:hover { background-color: rgb(19, 26, 48); color: white; }
+        .module-tile .module-title { font-weight: bold; font-size: 15px; margin-bottom: 6px; }
+        .module-tile .module-desc { font-size: 12px; color: rgb(100,105,120); }
+        .module-tile:hover .module-desc { color: rgb(200,205,215); }
+
+        h2.section-heading { color: rgb(19, 26, 48); border-bottom: 2px solid rgb(19, 26, 48); padding-bottom: 8px; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar-fixed">
+        <div class="navbar-logo">LIFELINE // ADMIN CONTROL CENTER</div>
+        <nav class="navbar-links">
+            <a th:href="@{/admin/users}">User Management</a>
+            <a th:href="@{/admin/hospitals}">Hospitals</a>
+            <a th:href="@{/admin/beds}">Beds</a>
+            <a th:href="@{/admin/reports}">Reports</a>
+            <a th:href="@{/admin/revenue}">Revenue</a>
+            <a th:href="@{/register}">Provision Operator</a>
+            <a th:href="@{/logout}" class="btn-disconnect">Logout</a>
+        </nav>
+    </header>
+
+    <main class="canvas">
+
+        <h2 class="section-heading">SUMMARY</h2>
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-value" th:text="${totalPatients}">120</div>
+                <div class="stat-label">Total Patients</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${todaysAppointments}">14</div>
+                <div class="stat-label">Today's Appointments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${availableBeds} + ' / ' + ${totalBeds}">15</div>
+                <div class="stat-label">Available Beds</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${bloodInventoryUnits}">6</div>
+                <div class="stat-label">Blood/Organ Inventory</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${doctorsOnDuty}">2</div>
+                <div class="stat-label">Doctors On Duty</div>
+            </div>
+        </div>
+
+        <h2 class="section-heading">MODULES</h2>
+        <div class="module-grid">
+            <a th:href="@{/triage}" class="module-tile">
+                <div class="module-title">Patient Management</div>
+                <div class="module-desc">Registration, search, admissions</div>
+            </a>
+            <a th:href="@{/doctor}" class="module-tile">
+                <div class="module-title">Doctor Management</div>
+                <div class="module-desc">Schedules, appointments, prescriptions</div>
+            </a>
+            <a th:href="@{/surgeon}" class="module-tile">
+                <div class="module-title">Blood Bank &amp; Organ Donation</div>
+                <div class="module-desc">Inventory, matching, waitlist</div>
+            </a>
+            <a th:href="@{/dispatcher}" class="module-tile">
+                <div class="module-title">Dispatch &amp; Tracking</div>
+                <div class="module-desc">Couriers, cold-chain transit</div>
+            </a>
+            <a th:href="@{/lab}" class="module-tile">
+                <div class="module-title">Laboratory</div>
+                <div class="module-desc">Test requests, report upload</div>
+            </a>
+            <a th:href="@{/pharmacy}" class="module-tile">
+                <div class="module-title">Pharmacy</div>
+                <div class="module-desc">Inventory, prescription dispensing</div>
+            </a>
+            <a th:href="@{/billing}" class="module-tile">
+                <div class="module-title">Billing &amp; Insurance</div>
+                <div class="module-desc">Patient lookup, bills, payments, insurance, claims</div>
+            </a>
+            <a th:href="@{/admin/beds}" class="module-tile">
+                <div class="module-title">Bed Management</div>
+                <div class="module-desc">Add wards/beds, see occupants</div>
+            </a>
+            <a th:href="@{/admin/doctors}" class="module-tile">
+                <div class="module-title">Doctor Schedules</div>
+                <div class="module-desc">Set/update each doctor's weekly hours</div>
+            </a>
+            <a th:href="@{/admin/reports}" class="module-tile">
+                <div class="module-title">Reports</div>
+                <div class="module-desc">Revenue, occupancy, usage</div>
+            </a>
+            <a th:href="@{/admin/revenue}" class="module-tile">
+                <div class="module-title">Monthly Revenue</div>
+                <div class="module-desc">Filter by month/year, breakdown by category</div>
+            </a>
+            <a th:href="@{/admin/users}" class="module-tile">
+                <div class="module-title">User Management</div>
+                <div class="module-desc">All accounts, roles</div>
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>
